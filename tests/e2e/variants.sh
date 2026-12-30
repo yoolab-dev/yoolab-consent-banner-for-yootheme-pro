@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The banner under other settings and beside other plugins: opt-out, Consent Manager off, site-wide popups, a German site,
-# Polylang, page caches and script optimizers. Installs those plugins from the CMS's own directory (needs the network) and removes them again.
+# a Joomla site in five languages, Polylang, page caches and script optimizers. Installs those plugins from the CMS's own directory (needs the network) and removes them again.
 #
 # Usage: tests/e2e/variants.sh <wordpress|joomla|joomla54> [variant...]   (after pages.sh)
 # shellcheck disable=SC2016,SC2329 # PHP code; functions called by the trap
@@ -11,9 +11,10 @@ site="$1"
 shift
 wanted=" $* "
 
-variant() { # <name> <page> <ours|native|none> <scripts run without an answer: true|false> [texts as JSON]
-    local out
-    if out="$("$here/browser.sh" --steps variant "$site" "$(jq -cn --arg url "$(page_url "$site" "$2")" --arg banner "$3" --argjson ran "$4" --argjson texts "${5:-[]}" '{url: $url, expect: {banner: $banner, ran: $ran}, texts: $texts}')" 2>&1)"; then
+variant() { # <name> <page or address> <ours|native|none> <scripts run without an answer: true|false> [texts as JSON] [language of the page] [address that must know the answer too]
+    local out address="$2"
+    [[ "$address" == http* ]] || address="$(page_url "$site" "$2")"
+    if out="$("$here/browser.sh" --steps variant "$site" "$(jq -cn --arg url "$address" --arg lang "${6:-}" --arg elsewhere "${7:-}" --arg banner "$3" --argjson ran "$4" --argjson texts "${5:-[]}" '{url: $url, expect: {banner: $banner, ran: $ran}, texts: $texts, lang: $lang, elsewhere: $elsewhere}')" 2>&1)"; then
         passed=$((passed + 1))
         echo "ok   $site $1: ${out##*: }"
     else
@@ -49,6 +50,54 @@ if want language; then
     fi
     seed "$site" optin 0 de_DE
     variant "German site, starting layout" cb-bar ours false "$german"
+    cleanup
+    cleanup() { :; }
+    seed "$site"
+fi
+
+if [[ "$site" == joomla* ]] && want languages; then # one site in five languages at once: Joomla's own packs, its Language Filter, a home page per language
+    cleanup() {
+        sql "$site" "UPDATE #__extensions SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element IN ('languagefilter', 'cache'); DELETE FROM #__menu WHERE menutype = 'cb-languages'; UPDATE #__content SET language = '*' WHERE alias LIKE 'cb-%'"
+        compose exec -T -u www-data "$site" php cli/joomla.php cache:clean -n >/dev/null
+    }
+    seed "$site" # the pages of an older run may lack one
+    major="$([[ "$site" == joomla54 ]] && echo 5 || echo 6)"
+    for tag in de-DE pt-BR it-IT ar-AA; do
+        [[ -z "$(sql "$site" "SELECT 1 FROM #__extensions WHERE type = 'package' AND element = 'pkg_$tag'")" ]] || continue
+        read -r address sum < <(curl -fsSL "https://update.joomla.org/language/details$major/${tag}_details.xml" | python3 -Ic 'import sys, xml.etree.ElementTree as E
+number = lambda u: [int(n) for n in u.findtext("version").split(".")]
+u = max((u for u in E.fromstring(sys.stdin.read()).iter("update") if u.findtext("version").replace(".", "").isdigit()), key=number) # no betas
+print(u.findtext("downloads/downloadurl"), u.findtext("sha256") or "-")')
+        curl -fsSL -o "$here/lab/packages/$major-$tag.zip" "$address"
+        [[ "$sum" == - ]] || sha256sum -c --quiet <<<"$sum  $here/lab/packages/$major-$tag.zip"
+        install_zip "$site" "$here/lab/packages/$major-$tag.zip"
+    done
+    sql "$site" "UPDATE #__languages SET published = 1; UPDATE #__extensions SET enabled = 1 WHERE type = 'plugin' AND folder = 'system' AND element = 'languagefilter'; DELETE FROM #__menu WHERE menutype = 'cb-languages'"
+    order=1000
+    for language in $(sql "$site" "SELECT lang_code FROM #__languages"); do
+        order=$((order + 2))
+        sql "$site" "INSERT INTO #__menu (menutype, title, alias, note, path, link, type, published, parent_id, level, component_id, browserNav, access, img, template_style_id, params, lft, rgt, home, language, client_id) SELECT 'cb-languages', '$language', 'home-${language,,}', '', 'home-${language,,}', link, type, 1, 1, 1, component_id, 0, 1, '', 0, '{}', $order, $((order + 1)), 1, '$language', 0 FROM #__menu WHERE home = 1 AND language = '*' AND client_id = 0"
+    done
+    in_language() { local address; address="$(page_url "$site" "$2")"; echo "${address/index.php/index.php/$(sql "$site" "SELECT sef FROM #__languages WHERE lang_code = '$1'")/}"; } # <tag> <page>
+    portuguese='["Aceitar", "Recusar", "Gerenciar configurações"]'
+    english='["Accept", "Reject"]'
+    all_languages() { # <name> <page> <banner in Italian and Arabic> [more German texts]
+        local tag texts banner elsewhere
+        for tag in en-GB de-DE pt-BR it-IT ar-AA; do
+            banner=ours
+            case "$tag" in de-DE) texts="${4:-$german}" ;; pt-BR) texts="$portuguese" ;; it-IT | ar-AA) texts="$english" banner="$3" ;; *) texts="$english" ;; esac
+            [[ "$banner" == ours ]] || texts='[]'
+            elsewhere="$(in_language "$([[ "$tag" == de-DE ]] && echo pt-BR || echo de-DE)" "$2")"
+            variant "$1, $tag" "$(in_language "$tag" "$2")" "$banner" false "$texts" "$tag" "$elsewhere"
+        done
+    }
+    all_languages "one banner in the page" cb-own-language ours
+    sql "$site" "UPDATE #__content SET language = 'de-DE' WHERE alias = 'cb-window'"
+    variant "an article in German only" "$(in_language de-DE cb-window)" ours false '["Akzeptieren", "Ablehnen"]' de-DE "$(in_language pt-BR cb-none)"
+    seed "$site" optin languages
+    all_languages "one site-wide banner per language" cb-none native '["Cookies auf Deutsch", "Akzeptieren", "Ablehnen"]'
+    sql "$site" "UPDATE #__extensions SET enabled = 1 WHERE type = 'plugin' AND element = 'cache' AND folder = 'system'"
+    all_languages "one per language, Joomla's page cache" cb-none native '["Cookies auf Deutsch", "Akzeptieren", "Ablehnen"]'
     cleanup
     cleanup() { :; }
     seed "$site"

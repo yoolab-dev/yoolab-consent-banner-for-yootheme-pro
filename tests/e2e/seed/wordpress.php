@@ -7,10 +7,10 @@ $layouts = (require __DIR__ . '/layouts.php')(WP_PLUGIN_DIR . '/yoolab-consent-b
 $urls = [];
 foreach ($layouts as $slug => $content) {
     $old = get_page_by_path($slug);
-    $id = wp_insert_post(wp_slash(['ID' => $old->ID ?? 0, 'post_type' => 'page', 'post_name' => $slug, 'post_title' => $slug, 'post_status' => $slug === 'site' ? 'private' : 'publish', 'post_content' => $content]));
+    $id = wp_insert_post(wp_slash(['ID' => $old->ID ?? 0, 'post_type' => 'page', 'post_name' => $slug, 'post_title' => $slug, 'post_status' => str_starts_with($slug, 'site') ? 'private' : 'publish', 'post_content' => $content]));
     if ($slug === 'site') {
         $sitewide ? update_option('yoolab_popups_site_page', $id) : delete_option('yoolab_popups_site_page');
-    } else {
+    } elseif (!str_starts_with($slug, 'site')) {
         $urls[$slug] = (string) get_permalink($id);
     }
 }
