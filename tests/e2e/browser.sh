@@ -7,6 +7,8 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cli="${PLAYWRIGHT_CLI:-$HOME/.claude/node_modules/.bin/playwright-cli}"
 session=consent-banner
+only=""
+[[ "${1:-}" != --steps ]] || { only="$2"; target="$3"; data="$4"; set -- "$3"; } # for variants.sh: <js file> <site> <json>
 target="${1:-all}"
 [[ "$target" =~ ^(wordpress|joomla|joomla54|all)$ ]] || { echo "browser: unknown target '$target'" >&2; exit 2; }
 sites=("$target")
@@ -18,7 +20,7 @@ steps="${2:-both}"
 [[ "$steps" =~ ^(visitor|editor|both)$ ]] || { echo "browser: unknown steps '$steps'" >&2; exit 2; }
 failed=0
 
-run() { # <visitor|editor> <site> <json>
+run() { # <visitor|editor|variant> <site> <json>
     local out result
     DATA="$3" python3 -Ic 'import os,sys; sys.stdout.write(open(sys.argv[1]).read().split("\n",1)[1].replace("__DATA__", os.environ["DATA"]))' "$here/$1.js" >"$work/$1.js"
     out="$(cd "$work" && "$cli" -s="$session" open --headed about:blank >/dev/null && "$cli" -s="$session" resize 1500 1000 >/dev/null \
@@ -28,7 +30,7 @@ run() { # <visitor|editor> <site> <json>
         echo "$2 $1: $(grep -oE '"([^"\\]|\\.)*"' <<<"$result" | wc -l) passed"
     else
         echo "$2 $1: FAIL"
-        grep -m3 -A8 -E 'Error|FAIL' <<<"$out" | cut -c1-4000
+        sed '/^### Ran/,/^```$/d' <<<"$out" | head -40 | cut -c1-600 # without the code it echoes
         return 1
     fi
 }
@@ -49,6 +51,7 @@ editor() { # <site> <address of the page>: login form and editor address, as JSO
         editor: ($base + "index.php?option=com_ajax&templateStyle=" + $style + "&p=customizer&format=html&site=" + ($url | @uri)), publicUrl: $url}'
 }
 
+[[ -z "$only" ]] || { run "$only" "$target" "$data"; exit; }
 for site in "${sites[@]}"; do
     pages="$here/../../dist/e2e-$site.json"
     [[ -f "$pages" ]] || { echo "browser: run pages.sh $site first" >&2; exit 2; }

@@ -1,0 +1,101 @@
+// Playwright steps for browser.sh, which replaces __DATA__. Builds a banner from a starting layout, as an editor would.
+async page => {
+  const { login, editor, publicUrl } = __DATA__;
+  const done = [];
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const check = (name, ok, detail = '') => {
+    if (!ok) throw new Error(`FAIL ${name}: ${JSON.stringify(detail)}`);
+    done.push(name);
+  };
+  // The builder lays a link over the label of each element, so Playwright's own click calls the label covered.
+  const press = async locator => {
+    await locator.waitFor();
+    await page.waitForTimeout(800); // the panel slides in
+    const box = await locator.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  const builder = async () => {
+    await page.goto(editor);
+    await page.getByRole('link', { name: 'Pages', exact: true }).click();
+    await page.getByRole('button', { name: 'Builder', exact: true }).click();
+    await page.getByText('Html', { exact: true }).last().waitFor();
+  };
+  const preview = page.frameLocator('iframe').last();
+  const picker = page.locator('.uk-modal.uk-open');
+  const addElement = async () => {
+    for (let i = 0; i < 5 && !await picker.isVisible(); i++) {
+      const box = await page.getByText('Html', { exact: true }).last().boundingBox();
+      await page.mouse.move(box.x, box.y);
+      await page.mouse.move(box.x + 5, box.y + 5);
+      await page.getByRole('link', { name: 'Add Element', exact: true }).last().click({ timeout: 5000 }).catch(() => {});
+      await picker.waitFor({ timeout: 3000 }).catch(() => {});
+    }
+  };
+
+  // A new site greets the first visit to the editor with a "What's New" window.
+  const news = page.getByText("What's New in YOOtheme Pro");
+  await page.addLocatorHandler(news, async () => {
+    await page.keyboard.press('Escape');
+    await news.waitFor({ state: 'hidden' });
+  });
+
+  await page.goto(login.url);
+  await page.locator(login.user).fill('admin');
+  await page.locator(login.password).fill('yootheme-local-123');
+  await page.locator(login.submit).click();
+  await page.waitForLoadState('networkidle');
+
+  await builder();
+  await addElement();
+  const icon = picker.getByRole('img', { name: 'Consent Buttons', exact: true });
+  await icon.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  const colours = await icon.evaluate(e => [e, ...e.querySelectorAll('*')].map(part => getComputedStyle(part).stroke));
+  check('the element is in the picker with its icon', colours.includes('rgb(79, 91, 240)'), colours);
+  await picker.getByText('My Presets').last().click();
+  await picker.getByText('Cookie banner: window').last().waitFor();
+  const names = (await picker.locator('tr, li').filter({ hasText: 'Cookie banner: ' }).allTextContents()).map(t => t.trim());
+  check('three starting layouts', names.length === 3, names);
+  await picker.getByText('Cookie banner: window').last().click();
+  await picker.waitFor({ state: 'hidden' });
+  await preview.locator('[data-consent-button="accept"]').first().waitFor();
+  check('the preview shows it', await preview.locator('[data-consent-button]').count() === 3);
+  check('no hint: it is in a popup and the Consent Manager is on', await preview.getByText(/works only inside|is off/).count() === 0);
+
+  check('nothing is stored before saving', !(await (await page.request.get(publicUrl)).text()).includes('el-accept'));
+
+  // Into the popup, to our element.
+  const inPanel = text => page.getByText(text, { exact: true }).filter({ visible: true }).last();
+  await press(inPanel('Cookie banner: window'));
+  await press(inPanel('Consent Buttons'));
+  const accept = page.locator('input[type=text]:visible, input:not([type]):visible').first();
+  await accept.waitFor();
+  await page.waitForTimeout(800);
+  const labels = await page.getByRole('heading').filter({ visible: true }).allTextContents();
+  check('its settings', ['Accept button', 'Reject button'].every(l => labels.some(t => t.trim().toLowerCase() === l.toLowerCase())), labels);
+  await accept.fill('Yes & <b>please</b>');
+  await preview.getByText('Yes & <b>please</b>', { exact: true }).waitFor();
+  check('live preview of a text, escaped', true);
+  const save = page.getByText(/^Save( Layout)?$/).filter({ visible: true }).first();
+  await save.click();
+  await save.waitFor({ state: 'hidden' });
+
+  const visitor = await page.context().browser().newContext();
+  const site = await visitor.newPage();
+  site.on('pageerror', error => errors.push(error.message));
+  await site.goto(publicUrl);
+  const banner = site.locator('dialog[open][aria-label="Cookie banner: window"]');
+  await banner.waitFor();
+  check('visitors get the saved banner', await banner.locator('[data-consent-button="accept"]').textContent() === 'Yes & <b>please</b>' && await site.locator('.tm-consent').count() === 0);
+  await banner.locator('[data-consent-button="reject"]').click();
+  await banner.waitFor({ state: 'hidden' });
+  check('and it answers', (await visitor.cookies()).some(cookie => cookie.name.includes('yootheme_consent')));
+  await visitor.close();
+
+  await builder();
+  await preview.getByText('Yes & <b>please</b>', { exact: true }).waitFor();
+  check('it is there after a reload of the editor', true);
+  check('no JavaScript errors', errors.length === 0, errors);
+  return done;
+}

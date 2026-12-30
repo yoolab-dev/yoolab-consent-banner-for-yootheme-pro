@@ -50,7 +50,8 @@ To let visitors change their mind later, link to `#consent-settings` in the foot
 
 - **Reject is always there**, with the same style as Accept in the starting layouts. In the EU, refusing must be as easy as
   accepting. This plugin is a tool, not legal advice.
-- **Texts left empty** appear in the language of the page: English, German, Spanish, French or Portuguese. Fill them in to use your own.
+- **Button texts left empty** appear in the language of the page: English, German, Spanish, French or Portuguese. Fill them in to use your own. The
+  title and the sentence of a starting layout are ordinary content, in the site's language when you add it.
 - **Escape or a close button is not an answer.** The popup closes, nothing is saved, and the banner is back on the next page. The
   starting layouts have no close button.
 - **Popups wait.** While the choice is missing, other automatic popups of Builder Popups stay closed.
@@ -58,6 +59,9 @@ To let visitors change their mind later, link to `#consent-settings` in the foot
   Bars and corner cards stay.
 - **If ours cannot show**, YOOtheme's own banner does: no such popup on the page, a popup outside its dates or audience, a plugin
   missing, or a fault. The PHP error log then has a line with `"event":"failed"`.
+- **Script optimizers** may combine files, but must not delay one inline script: the one that holds the Consent Manager's settings.
+  With it delayed, YOOtheme Pro shows no banner at all, with or without this plugin. If yours disappears, add
+  `yootheme.consent` to the optimizer's exclusions. Tested that way with LiteSpeed Cache and Autoptimize.
 - **Uninstalling** leaves nothing in the database but the elements in your layouts, and YOOtheme's banner returns.
 
 ## Updates
@@ -74,7 +78,7 @@ composer install && npm ci  # npm: only the type checker, nothing of it is shipp
 composer check              # pint, PHPStan level 10 (PHP 8.4), TypeScript check of the script, Pest
 bin/build.sh all 0.0.0-dev  # dist/: both zips, their update files, SBOMs and SHA256SUMS
 tests/e2e/lab/setup.sh      # WordPress, Joomla 6 and 5.4 with YOOtheme Pro (needs its zips)
-tests/e2e/run.sh            # visitors, the editor and injected faults, on all three
+tests/e2e/run.sh            # visitors, the editor, faults, other settings and plugins, on all three
 ```
 
 `modules/consentbanner` is the whole plugin; `consentbanner-wordpress` adds WordPress's privacy page, a notice and the update

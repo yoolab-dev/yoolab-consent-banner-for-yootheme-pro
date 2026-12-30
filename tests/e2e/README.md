@@ -4,25 +4,23 @@ They need YOOtheme Pro (commercial), so they run on a developer's machine only, 
 
 ```bash
 bin/build.sh all 0.0.0-dev
-tests/e2e/lab/setup.sh     # WordPress :8840, Joomla 6 :8841, Joomla 5.4 :8842 (PHP 8.4), YOOtheme Pro from ../yootheme/
-tests/e2e/run.sh           # everything below except the stress and upgrade tests; BROWSER=firefox or webkit for another browser
-tests/e2e/upgrade.sh       # needs gh, to download the published release
+tests/e2e/lab/setup.sh     # WordPress :8990, Joomla 6 :8991, Joomla 5.4 :8992 (PHP 8.4), YOOtheme Pro from ../yootheme/
+tests/e2e/run.sh           # everything below except the stress test; BROWSER=firefox or webkit for another browser
 ```
 
-Every run **replaces all posts and articles** of the lab sites.
+Every run **replaces the pages named `cb-…`** and YOOtheme's Consent Manager settings of the lab sites.
 
 | Script | What it does |
 |---|---|
-| `pages.py <site> [version]` | Installs the package, creates 28 items and about 25 pages, and compares each page with the result computed from the seed: pages, filters, counts, choices, two lists, random order, all supported elements, sort fields, hostile addresses, `noindex`; the same list in YOOtheme templates (archives, single, search, 404), with friendly addresses and in a Builder widget or module; Joomla's view, progressive and page cache |
-| `browser.sh <site> browser` | A visitor: Load more, filters, keyboard, focus, Back, empty lists, two lists, page numbers, animations, masonry, lightbox, a failed request |
-| `browser.sh <site> editor` | An editor: hint in the preview, setting up a filter, "Then by", saving, the element picker |
-| `faults.sh <site>` | Makes one function of the plugin fail at a time, or hides a file, and expects the page with its list, no fatal error and one log line |
-| `load.sh <site>` | Adds 20,000 items and half a million tag entries, and expects every address within 2 seconds. Removes them again |
-| `stress.sh <site>` | A filtered page under load, with the plugin off and on in turns. Needs `stress.sh` of the `yootheme-plugin-repo` skill |
-| `upgrade.sh [site]` | The published release, this build over it, then a made-up later one through the CMS's own updater; a changed zip is refused |
+| `pages.sh <site> [version]` | Installs Builder Popups 0.10.3 (downloaded once from its release) and the package, creates the pages of `seed/` and looks at their HTML |
+| `browser.sh <site> visitor` | A visitor: every answer on the three starting layouts and an own popup, the settings window, Escape, keyboard, the policy page, YOOtheme's banner whenever ours cannot show, scripts that fail or load late |
+| `browser.sh <site> editor` | An editor: the element picker, a starting layout, a text, saving, and the result as a visitor sees it |
+| `faults.sh <site>` | Makes one function of the plugin fail at a time, hides a file, or switches Builder Popups off, and expects YOOtheme's own banner and one log line |
+| `variants.sh <site> [variant…]` | Opt-out, Consent Manager off, site-wide popups, German, Polylang, page caches and script optimizers (installed from WordPress.org and removed again) |
+| `stress.sh <site>` | A page with the banner under load, with the plugin off and on in turns. Needs `stress.sh` of the `yootheme-plugin-repo` skill |
 
 `<site>` is `wordpress`, `joomla` or `joomla54`. The browser scripts use `playwright-cli` in a session of their own.
 
-**Gap to a real site:** no HTTPS, no CDN, WordPress cache plugins only by hand, no translation plugin, demo content only.
+**Gap to a real site:** no HTTPS, no CDN, no WPML (commercial), no real phone or screen reader, demo content only.
 
-Stop the lab with `docker compose stop` in `tests/e2e/lab`; `docker compose down -v` deletes its sites.
+Stop the lab with `./compose.sh stop` in `tests/e2e/lab`; `./compose.sh down -v` deletes its sites.

@@ -9,6 +9,7 @@ return static function (string $plugin, string $locale): array {
         require_once "{$plugin}/modules/consentbanner/src/{$class}.php";
     }
     $presets = array_map(static function (array $popup): array {
+        $popup['props']->name = $popup['name']; // as YOOtheme does when a preset is inserted
         unset($popup['name'], $popup['version']);
 
         return $popup;

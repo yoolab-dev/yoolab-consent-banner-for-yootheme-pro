@@ -52,13 +52,12 @@ final class StartingLayouts
         $text = $node('text', ['content' => '<p>' . htmlspecialchars($t('We use cookies to keep this site working and, only if you agree, for the purposes listed in the settings.')) . '</p>', 'margin_top' => 'small', 'margin_bottom' => 'small']);
         $buttons = static fn(array $props = []): array => $node('consentbanner_buttons', $props + ['show_settings' => true, 'show_policy' => true, 'accept_style' => 'primary', 'reject_style' => 'primary', 'settings_style' => 'default', 'margin_top' => 'default']);
         $popup = static fn(string $name, array $props, array $columns): array => [
-            'name' => $t($name),
+            'name' => $t($name), // YOOtheme also gives it to the popup, whose name screen readers announce
             'version' => self::VERSION,
             // No close button and no closing by a click outside: neither would be an answer.
         ] + $node(
             'popups_popup',
-            // The name is what screen readers announce.
-            $props + ['name' => $t('Your privacy'), 'popup_key' => 'cookies', 'close_button' => false, 'backdrop_close' => false, 'trigger' => 'click', 'frequency' => 'always'],
+            $props + ['popup_key' => 'cookies', 'close_button' => false, 'backdrop_close' => false, 'trigger' => 'click', 'frequency' => 'always'],
             [$node('row', count($columns) === 2 ? ['layout' => '2-3,1-3'] : [], $columns)],
         );
 
