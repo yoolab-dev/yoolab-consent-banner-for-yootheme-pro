@@ -1,0 +1,13 @@
+{
+    "Accept": "Aceitar",
+    "Reject": "Recusar",
+    "Manage settings": "Gerenciar configurações",
+    "Privacy policy": "Política de privacidade",
+    "Your privacy": "Sua privacidade",
+    "We use cookies to keep this site working and, only if you agree, for the purposes listed in the settings.": "Usamos cookies para manter este site funcionando e, somente se você concordar, para as finalidades listadas nas configurações.",
+    "Cookie banner: bar": "Banner de cookies: barra",
+    "Cookie banner: corner": "Banner de cookies: canto",
+    "Cookie banner: window": "Banner de cookies: janela",
+    "This element works only inside a Popup element (Yoolab Builder Popups). The popup becomes the cookie banner.": "Este elemento só funciona dentro de um elemento Popup (Yoolab Builder Popups). O popup vira o banner de cookies.",
+    "The Consent Manager is off, so visitors see no cookie banner. Turn it on in Settings > Consent Manager.": "O Consent Manager está desligado, então os visitantes não veem nenhum banner de cookies. Ligue-o em Settings > Consent Manager."
+}

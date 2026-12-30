@@ -1,0 +1,12 @@
+{
+  "name": "consentbanner-dev",
+  "private": true,
+  "description": "Dev-only tooling for Yoolab Consent Banner for YOOtheme Pro (not shipped in the plugin).",
+  "license": "MIT",
+  "scripts": {
+    "types": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

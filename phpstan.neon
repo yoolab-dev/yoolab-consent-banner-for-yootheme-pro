@@ -1,0 +1,24 @@
+parameters:
+    level: 10
+    # The plugin floor (composer.json "php": ">=8.4"): newer syntax is an error even on a newer PHP.
+    phpVersion: 80400
+    # Empty in the stub, real at runtime: keep PHPStan from treating comparisons on it as constant.
+    dynamicConstantNames:
+        - JVERSION
+    paths:
+        - modules/consentbanner/src
+        - modules/consentbanner/bootstrap.php
+        - modules/consentbanner-wordpress
+        - build/shared
+        - build/wordpress
+        - build/joomla/src
+        - build/joomla/services
+        - build/joomla/script.php
+    stubFiles:
+        - stubs/yootheme.stub
+        - stubs/wordpress.stub
+        - stubs/joomla.stub
+    scanFiles:
+        - stubs/yootheme.stub
+        - stubs/wordpress.stub
+        - stubs/joomla.stub

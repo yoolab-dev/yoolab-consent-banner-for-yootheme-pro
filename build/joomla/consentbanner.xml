@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>System - Yoolab Consent Banner for YOOtheme Pro</name>
+    <author>Lucas C.S.</author>
+    <authorEmail>lucascs@protonmail.com</authorEmail>
+    <authorUrl>https://github.com/lucascouts</authorUrl>
+    <version>{{VERSION}}</version>
+    <description>Your cookie banner, designed in YOOtheme Pro's builder as a popup. Needs Yoolab Builder Popups; YOOtheme's Consent Manager stays in charge. Not affiliated with YOOtheme GmbH.</description>
+    <creationDate>{{DATE}}</creationDate>
+    <license>MIT</license>
+    <namespace path="src">Joomla\Plugin\System\ConsentBanner</namespace>
+    <scriptfile>script.php</scriptfile>
+    <files>
+        <folder plugin="consentbanner">services</folder>
+        <folder>src</folder>
+        <folder>modules</folder>
+        <filename>autoload.php</filename>
+        <filename>LICENSE</filename>
+        <filename>NOTICE</filename>
+    </files>
+    <!-- Joomla's update feed: bin/build.sh writes consentbanner-joomla-update.xml, and EVERY GitHub
+         release must attach it, so "latest" names the newest. No spaces or line breaks in <server>. -->
+    <updateservers>
+        <server type="extension" name="Yoolab Consent Banner for YOOtheme Pro">https://github.com/yoolab-dev/yoolab-consent-banner-for-yootheme-pro/releases/latest/download/consentbanner-joomla-update.xml</server>
+    </updateservers>
+</extension>

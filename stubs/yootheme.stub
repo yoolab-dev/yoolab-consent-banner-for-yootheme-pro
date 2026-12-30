@@ -1,0 +1,69 @@
+<?php
+// Signatures only, written from YOOtheme Pro 5.0.60's public API. Never copy YOOtheme code here.
+
+namespace YOOtheme;
+
+class Application
+{
+    public static function getInstance(): static {}
+
+    public function load(string $path): static {}
+}
+
+class Builder
+{
+    public function addTypePath(string $paths): static {}
+
+    /** The node as the editor stores it, or null when the JSON is not a node. */
+    public function load(string $data): ?object {}
+}
+
+interface Config
+{
+    public function get(string $key, mixed $default = null): mixed;
+}
+
+interface Translator
+{
+    public function getLocale(): ?string;
+
+    public function addResource(string $resource, ?string $locale = null): static;
+}
+
+interface Metadata
+{
+    /** @param array<string, mixed> $attributes */
+    public function set(string $name, mixed $value, array $attributes = []): object;
+}
+
+class Path
+{
+    public static function get(string $path, ?string $base = null): string {}
+}
+
+/**
+ * @template T of object
+ * @param class-string<T> $id
+ * @return T
+ */
+function app(string $id): object {}
+
+namespace YOOtheme\Http;
+
+class Request
+{
+    public function getAttribute(string $name, mixed $default = null): mixed {}
+    public function getMethod(): string {}
+}
+
+class Response
+{
+    public function getStatusCode(): int {}
+    public function getBody(): \Stringable {}
+    public function withJson(mixed $data, ?int $status = null): static {}
+}
+
+// Yoolab Builder Popups (MIT, our own): only its presence is asked for.
+namespace YoolabPopups;
+
+final class PopupSettings {}

@@ -1,0 +1,20 @@
+{
+    "Consent Buttons": "Boutons de consentement",
+    "Accept button": "Bouton Accepter",
+    "Accept button style": "Style du bouton Accepter",
+    "Leave the texts empty to use ours in the language of each page: English, German, Spanish, French or Portuguese.": "Laissez les textes vides pour utiliser les nôtres dans la langue de chaque page : anglais, allemand, espagnol, français ou portugais.",
+    "Reject button": "Bouton Refuser",
+    "Reject button style": "Style du bouton Refuser",
+    "Give it the same weight as the accept button: refusing must be as easy as accepting.": "Donnez-lui le même poids qu'au bouton d'acceptation : refuser doit être aussi simple qu'accepter.",
+    "Settings button": "Bouton des paramètres",
+    "Show a button that opens the choice by category": "Afficher un bouton qui ouvre le choix par catégorie",
+    "Settings button text": "Texte du bouton des paramètres",
+    "Settings button style": "Style du bouton des paramètres",
+    "Privacy policy": "Politique de confidentialité",
+    "Show a link to the privacy policy": "Afficher un lien vers la politique de confidentialité",
+    "The address is the one in Settings > Consent Manager.": "L'adresse est celle de Settings > Consent Manager.",
+    "Privacy policy text": "Texte de la politique de confidentialité",
+    "Arrangement": "Disposition",
+    "Side by side": "Côte à côte",
+    "One below the other": "L'un sous l'autre"
+}

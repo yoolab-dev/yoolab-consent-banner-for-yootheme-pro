@@ -1,0 +1,89 @@
+# Yoolab Consent Banner for YOOtheme Pro
+
+Design your cookie banner in YOOtheme Pro's builder, like any other content. An add-on of
+[Yoolab Builder Popups](https://github.com/yoolab-dev/yoolab-builder-popups-for-yootheme-pro) for WordPress and Joomla, open
+source (MIT).
+
+YOOtheme Pro already has a good Consent Manager: it blocks scripts until the visitor agrees and remembers the choice. This
+plugin keeps all of that and changes one thing, what the banner looks like.
+
+**Status:** not released yet.
+
+YOOtheme and YOOtheme Pro are trademarks of YOOtheme GmbH. This project is not affiliated with them; it only
+uses YOOtheme Pro's extension points and ships no YOOtheme code.
+
+Changes: [`CHANGELOG.md`](CHANGELOG.md).
+
+## Requirements
+
+| | Minimum |
+|---|---|
+| YOOtheme Pro | 5.0.60 (older 5.0.x have critical security flaws) |
+| Yoolab Builder Popups | 0.10.3 |
+| WordPress | 6.4 |
+| Joomla | 5.4.12 or 6.2.2 |
+| PHP | 8.4 |
+
+On Joomla, enable the plugin after installing (System → Plugins → "System - Yoolab Consent Banner for YOOtheme Pro").
+Without Builder Popups or YOOtheme Pro it does nothing.
+
+## How to use it
+
+1. In YOOtheme Pro, open **Settings → Consent Manager**, choose *Opt-in* or *Opt-out*, and add your scripts and the address
+   of your privacy policy, as you would without this plugin.
+2. Open the page Builder Popups uses for **site-wide popups** (or any page, for a banner on that page only).
+3. Add a popup from the library: **My Presets → Cookie banner: bar**, **corner** or **window**. Then change it as you like. Or put
+   the **Consent Buttons** element (group "Yoolab") into a popup of your own.
+
+That is all: a popup with the Consent Buttons element *is* the banner. It opens when the visitor has not chosen yet,
+whatever the popup's own trigger says.
+
+| Visitor | What happens |
+|---|---|
+| Accept | YOOtheme saves the choice and runs the scripts |
+| Reject | YOOtheme saves the choice; the scripts stay blocked |
+| Manage settings | YOOtheme's window with the categories opens. Closed without a choice, the banner comes back |
+
+To let visitors change their mind later, link to `#consent-settings` in the footer, as usual with YOOtheme Pro.
+
+## Good to know
+
+- **Reject is always there**, with the same style as Accept in the starting layouts. In the EU, refusing must be as easy as
+  accepting. This plugin is a tool, not legal advice.
+- **Texts left empty** appear in the language of the page: English, German, Spanish, French or Portuguese. Fill them in to use your own.
+- **Escape or a close button is not an answer.** The popup closes, nothing is saved, and the banner is back on the next page. The
+  starting layouts have no close button.
+- **Popups wait.** While the choice is missing, other automatic popups of Builder Popups stay closed.
+- **On the privacy policy page** a window would cover what the visitor wants to read. There YOOtheme's own banner shows instead.
+  Bars and corner cards stay.
+- **If ours cannot show**, YOOtheme's own banner does: no such popup on the page, a popup outside its dates or audience, a plugin
+  missing, or a fault. The PHP error log then has a line with `"event":"failed"`.
+- **Uninstalling** leaves nothing in the database but the elements in your layouts, and YOOtheme's banner returns.
+
+## Updates
+
+New releases show up where the CMS lists updates. For that, the site asks this repository on GitHub for a small file with
+the newest version. GitHub sees the server's IP address, as with any request; on WordPress the site's address is not sent.
+The downloaded zip must match the checksum in that file. WordPress in a network (multisite): activate the plugin for the
+network, or the network admin sees no notice.
+
+## Development
+
+```bash
+composer install && npm ci  # npm: only the type checker, nothing of it is shipped
+composer check              # pint, PHPStan level 10 (PHP 8.4), TypeScript check of the script, Pest
+bin/build.sh all 0.0.0-dev  # dist/: both zips, their update files, SBOMs and SHA256SUMS
+tests/e2e/lab/setup.sh      # WordPress, Joomla 6 and 5.4 with YOOtheme Pro (needs its zips)
+tests/e2e/run.sh            # visitors, the editor and injected faults, on all three
+```
+
+`modules/consentbanner` is the whole plugin; `consentbanner-wordpress` adds WordPress's privacy page, a notice and the update
+check. Joomla needs no module of its own. `build/` holds the entry files. How to run the checks against real sites:
+[`tests/e2e/README.md`](tests/e2e/README.md).
+
+**The part to watch:** YOOtheme does not document the browser side of its Consent Manager. `assets/banner.js` lists what it
+relies on; run `tests/e2e/run.sh` on every YOOtheme update.
+
+## Licence
+
+MIT, see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

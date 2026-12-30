@@ -1,0 +1,43 @@
+{
+    "name": "yoolab/consent-banner",
+    "description": "Yoolab Consent Banner for YOOtheme Pro: the cookie banner as a Builder Popups popup, on top of YOOtheme's Consent Manager.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4"
+    },
+    "require-dev": {
+        "laravel/pint": "1.33.0",
+        "pestphp/pest": "5.5.0",
+        "phpstan/phpstan": "2.4.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "ConsentBanner\\": "modules/consentbanner/src/",
+            "ConsentBanner\\Wordpress\\": "modules/consentbanner-wordpress/src/"
+        }
+    },
+    "scripts": {
+        "lint": "taskset -c 0-7 pint --test",
+        "fix": "taskset -c 0-7 pint",
+        "analyse": "taskset -c 0-7 phpstan analyse --memory-limit=1G",
+        "test": "taskset -c 0-7 pest --testsuite=Unit",
+        "types:js": "taskset -c 0-7 npm run --silent types",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@types:js",
+            "@test"
+        ]
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.29"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable"
+}
