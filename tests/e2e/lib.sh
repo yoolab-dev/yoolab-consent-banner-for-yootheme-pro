@@ -26,7 +26,7 @@ has() { [[ "$1" == *"$2"* ]]; }
 lacks() { [[ "$1" != *"$2"* ]]; }
 finish() { echo "checks: $passed passed, $([[ $failed == 0 ]] && echo "none failed" || echo "with failures")"; exit "$failed"; }
 
-popups_version=0.10.3
+popups_version="${POPUPS_VERSION:-0.10.3}" # another version: put its zips into lab/packages first
 popups_zip() { # <wordpress|joomla>: the released Builder Popups, in lab/packages (ignored by git)
     local name="yoolab-builder-popups-for-yootheme-pro-$1-$popups_version.zip"
     local file="$here/lab/packages/$name"

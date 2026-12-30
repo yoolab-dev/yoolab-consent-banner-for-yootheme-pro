@@ -4,11 +4,12 @@
  * Plugin URI: https://github.com/yoolab-dev/yoolab-consent-banner-for-yootheme-pro
  * Description: Your cookie banner, designed in YOOtheme Pro's builder as a popup. Needs Yoolab Builder Popups; YOOtheme's Consent Manager stays in charge. Not affiliated with YOOtheme GmbH.
  * Version: {{VERSION}}
- * Author: Lucas C.S.
- * Author URI: https://github.com/lucascouts
+ * Author: Yoolab
+ * Author URI: https://yoolab.dev
  * License: MIT
+ * License URI: https://opensource.org/license/mit
  * Text Domain: yoolab-consent-banner-for-yootheme-pro
- * Requires at least: 6.4
+ * Requires at least: 6.7
  * Requires PHP: 8.4
  * Update URI: https://github.com/yoolab-dev/yoolab-consent-banner-for-yootheme-pro
  */

@@ -5,7 +5,7 @@
 // yootheme:consent.change. Run tests/e2e/run.sh on every YOOtheme update.
 
 /**
- * @typedef {{type?: string, state?: {invalidConsent?: boolean}, element?: Element | null, hasConsent?: (name: string) => boolean}} Consent
+ * @typedef {{type?: string, banner_layout?: string, state?: {invalidConsent?: boolean}, element?: Element | null, hasConsent?: (name: string) => boolean}} Consent
  * @typedef {{open: (key: string) => boolean}} PopupsApi
  */
 
@@ -44,7 +44,7 @@
     const element = native?.content.firstElementChild?.cloneNode(true);
     if (!undecided() || !(element instanceof Element) || consent()?.element?.isConnected) return;
     Object.assign(consent() ?? {}, { element });
-    document.body.append(element);
+    document.body[consent()?.banner_layout === 'section-top' ? 'prepend' : 'append'](element); // where consent.js puts it
   };
 
   const show = () => {

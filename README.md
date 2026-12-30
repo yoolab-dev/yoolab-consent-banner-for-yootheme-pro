@@ -7,7 +7,8 @@ source (MIT).
 YOOtheme Pro already has a good Consent Manager: it blocks scripts until the visitor agrees and remembers the choice. This
 plugin keeps all of that and changes one thing, what the banner looks like.
 
-**Status:** not released yet.
+**Status:** early (0.x), tested on real sites. Install the zip for your CMS from the
+[latest release](https://github.com/yoolab-dev/yoolab-consent-banner-for-yootheme-pro/releases/latest).
 
 YOOtheme and YOOtheme Pro are trademarks of YOOtheme GmbH. This project is not affiliated with them; it only
 uses YOOtheme Pro's extension points and ships no YOOtheme code.
@@ -20,7 +21,7 @@ Changes: [`CHANGELOG.md`](CHANGELOG.md).
 |---|---|
 | YOOtheme Pro | 5.0.60 (older 5.0.x have critical security flaws) |
 | Yoolab Builder Popups | 0.10.3 |
-| WordPress | 6.4 |
+| WordPress | 6.7 |
 | Joomla | 5.4.12 or 6.2.2 |
 | PHP | 8.4 |
 

@@ -126,6 +126,16 @@ async page => {
   await settle();
   s = await state();
   check('and it answers', s.saved && !s.native && !s.ran, s);
+  await page.addInitScript(() => { // the Consent Manager's layout "section at the top"
+    if (!sessionStorage.getItem('lab-top')) return;
+    document.addEventListener('readystatechange', () => { window.yootheme.consent.banner_layout = 'section-top'; }, { once: true });
+  });
+  await page.context().clearCookies();
+  await page.evaluate(() => sessionStorage.setItem('lab-top', '1'));
+  await page.reload();
+  await settle();
+  check('given back at the top when YOOtheme places it there', await page.evaluate(() => document.body.firstElementChild.matches('.tm-consent') || document.body.firstElementChild.querySelector('.tm-consent') !== null));
+  await page.evaluate(() => sessionStorage.clear());
   await unroute();
   const ourScript = /<script[^>]*consentbanner\/assets\/banner\.js[^>]*><\/script>/;
   for (const [name, change] of [
