@@ -1,6 +1,6 @@
-// Playwright steps for variants.sh, which replaces __DATA__: {url, expect, texts, after}. One page, one state, one answer.
+// Playwright steps for variants.sh, which replaces __DATA__: {url, expect, texts, lang, elsewhere}. One page, one state, one answer.
 async page => {
-  const { url, expect, texts = [], after } = __DATA__;
+  const { url, expect, texts = [], lang, elsewhere } = __DATA__;
   const done = [];
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -25,6 +25,7 @@ async page => {
     let s = await state();
     check(`${visit}: banner ${expect.banner}, scripts ${expect.ran ? 'run' : 'wait'}`, s.banner === expect.banner && s.ran === expect.ran, s);
     check(`${visit}: texts`, texts.every(text => s.text.includes(text.toLowerCase())), s.text);
+    if (lang) check(`${visit}: the page is in ${lang}`, (await page.evaluate(() => document.documentElement.lang)).toLowerCase() === lang.toLowerCase());
     if (expect.banner !== 'ours') continue;
     for (const answer of ['reject', 'accept']) {
       await page.context().clearCookies();
@@ -37,6 +38,11 @@ async page => {
       await wake();
       s = await state();
       check(`${visit}: after ${answer} no banner, scripts ${answer === 'accept' ? 'run' : 'wait'}`, s.banner === 'none' && s.ran === (answer === 'accept'), s);
+      if (!elsewhere) continue;
+      await page.goto(elsewhere);
+      await wake();
+      s = await state();
+      check(`${visit}: ${answer} counts in the other language`, s.banner === 'none' && s.ran === (answer === 'accept'), s);
     }
   }
   check('no JavaScript errors', errors.length === 0, errors);
