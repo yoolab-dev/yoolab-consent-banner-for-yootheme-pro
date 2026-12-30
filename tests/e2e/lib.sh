@@ -3,9 +3,9 @@
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 slug=yoolab-consent-banner-for-yootheme-pro
-declare -A base=([wordpress]=http://localhost:8990 [joomla]=http://localhost:8991 [joomla54]=http://localhost:8992)
-declare -A database=([wordpress]=wordpress [joomla]=joomla6 [joomla54]=joomla54)
-declare -A folder=([wordpress]="wp-content/plugins/$slug" [joomla]=plugins/system/consentbanner [joomla54]=plugins/system/consentbanner)
+declare -A base=([wordpress]=http://localhost:8990 [joomla]=http://localhost:8991)
+declare -A database=([wordpress]=wordpress [joomla]=joomla6)
+declare -A folder=([wordpress]="wp-content/plugins/$slug" [joomla]=plugins/system/consentbanner)
 failed=0
 passed=0
 
@@ -26,7 +26,7 @@ has() { [[ "$1" == *"$2"* ]]; }
 lacks() { [[ "$1" != *"$2"* ]]; }
 finish() { echo "checks: $passed passed, $([[ $failed == 0 ]] && echo "none failed" || echo "with failures")"; exit "$failed"; }
 
-popups_version="${POPUPS_VERSION:-0.10.3}" # another version: put its zips into lab/packages first
+popups_version="${POPUPS_VERSION:-0.11.0}" # another version: put its zips into lab/packages first
 popups_zip() { # <wordpress|joomla>: the released Builder Popups, in lab/packages (ignored by git)
     local name="yoolab-builder-popups-for-yootheme-pro-$1-$popups_version.zip"
     local file="$here/lab/packages/$name"

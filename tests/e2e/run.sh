@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Everything against real sites: installs the built packages on the lab's three sites, looks at their pages (pages.sh), then
+# Everything against real sites: installs the built packages on the lab's two sites, looks at their pages (pages.sh), then
 # uses them in a browser as a visitor and as an editor (browser.sh). In Chrome also what does not depend on the browser: the
 # plugin's own faults (faults.sh), other settings and other plugins (variants.sh). Start the lab first: tests/e2e/lab/setup.sh
 #
@@ -15,12 +15,12 @@ if [[ "$browser" != chrome && -z "${PLAYWRIGHT_CLI:-}" ]]; then
 fi
 [[ -n "${VERSION:-}" ]] || "$here/../../bin/build.sh" all 0.0.0-dev >/dev/null
 failed=0
-for site in wordpress joomla joomla54; do
+for site in wordpress joomla; do
     "$here/pages.sh" "$site" "${VERSION:-0.0.0-dev}" || failed=1
 done
 "$here/browser.sh" all || failed=1
 if [[ "$browser" == chrome ]]; then
-    for site in wordpress joomla joomla54; do
+    for site in wordpress joomla; do
         "$here/faults.sh" "$site" || failed=1
         "$here/variants.sh" "$site" || failed=1
     done

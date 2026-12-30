@@ -2,7 +2,7 @@
 # The banner under other settings and beside other plugins: opt-out, Consent Manager off, site-wide popups, a German site,
 # a Joomla site in five languages, Polylang, page caches and script optimizers. Installs those plugins from the CMS's own directory (needs the network) and removes them again.
 #
-# Usage: tests/e2e/variants.sh <wordpress|joomla|joomla54> [variant...]   (after pages.sh)
+# Usage: tests/e2e/variants.sh <wordpress|joomla> [variant...]   (after pages.sh)
 # shellcheck disable=SC2016,SC2329 # PHP code; functions called by the trap
 set -euo pipefail
 # shellcheck source=tests/e2e/lib.sh
@@ -55,22 +55,21 @@ if want language; then
     seed "$site"
 fi
 
-if [[ "$site" == joomla* ]] && want languages; then # one site in five languages at once: Joomla's own packs, its Language Filter, a home page per language
+if [[ "$site" == joomla ]] && want languages; then # one site in five languages at once: Joomla's own packs, its Language Filter, a home page per language
     cleanup() {
         sql "$site" "UPDATE #__extensions SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element IN ('languagefilter', 'cache'); DELETE FROM #__menu WHERE menutype = 'cb-languages'; UPDATE #__content SET language = '*' WHERE alias LIKE 'cb-%'"
         compose exec -T -u www-data "$site" php cli/joomla.php cache:clean -n >/dev/null
     }
     seed "$site" # the pages of an older run may lack one
-    major="$([[ "$site" == joomla54 ]] && echo 5 || echo 6)"
     for tag in de-DE pt-BR it-IT ar-AA; do
         [[ -z "$(sql "$site" "SELECT 1 FROM #__extensions WHERE type = 'package' AND element = 'pkg_$tag'")" ]] || continue
-        read -r address sum < <(curl -fsSL "https://update.joomla.org/language/details$major/${tag}_details.xml" | python3 -Ic 'import sys, xml.etree.ElementTree as E
+        read -r address sum < <(curl -fsSL "https://update.joomla.org/language/details6/${tag}_details.xml" | python3 -Ic 'import sys, xml.etree.ElementTree as E
 number = lambda u: [int(n) for n in u.findtext("version").split(".")]
 u = max((u for u in E.fromstring(sys.stdin.read()).iter("update") if u.findtext("version").replace(".", "").isdigit()), key=number) # no betas
 print(u.findtext("downloads/downloadurl"), u.findtext("sha256") or "-")')
-        curl -fsSL -o "$here/lab/packages/$major-$tag.zip" "$address"
-        [[ "$sum" == - ]] || sha256sum -c --quiet <<<"$sum  $here/lab/packages/$major-$tag.zip"
-        install_zip "$site" "$here/lab/packages/$major-$tag.zip"
+        curl -fsSL -o "$here/lab/packages/6-$tag.zip" "$address"
+        [[ "$sum" == - ]] || sha256sum -c --quiet <<<"$sum  $here/lab/packages/6-$tag.zip"
+        install_zip "$site" "$here/lab/packages/6-$tag.zip"
     done
     sql "$site" "UPDATE #__languages SET published = 1; UPDATE #__extensions SET enabled = 1 WHERE type = 'plugin' AND folder = 'system' AND element = 'languagefilter'; DELETE FROM #__menu WHERE menutype = 'cb-languages'"
     order=1000

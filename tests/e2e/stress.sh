@@ -3,12 +3,12 @@
 # page must not get much slower. First checks that switching the plugin really adds and removes the buttons.
 # The load itself comes from stress.sh of the yootheme-plugin-repo skill (needs vegeta); STRESS is its path.
 #
-# Usage: tests/e2e/stress.sh <wordpress|joomla|joomla54>   (after run.sh or pages.sh, which installs the plugin and the pages)
+# Usage: tests/e2e/stress.sh <wordpress|joomla>   (after run.sh or pages.sh, which installs the plugin and the pages)
 set -euo pipefail
 # shellcheck source=tests/e2e/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 site="${1:-}"
-[[ -n "$site" && -n "${base[$site]:-}" ]] || { echo "stress: wordpress, joomla or joomla54" >&2; exit 2; }
+[[ -n "$site" && -n "${base[$site]:-}" ]] || { echo "stress: wordpress or joomla" >&2; exit 2; }
 stress="${STRESS:-$HOME/.claude/skills/yootheme-plugin-repo/scripts/stress.sh}"
 [[ -x "$stress" ]] || { echo "stress: $stress not found; set STRESS" >&2; exit 2; }
 

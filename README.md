@@ -78,8 +78,8 @@ network, or the network admin sees no notice.
 composer install && npm ci  # npm: only the type checker, nothing of it is shipped
 composer check              # pint, PHPStan level 10 (PHP 8.4), TypeScript check of the script, Pest
 bin/build.sh all 0.0.0-dev  # dist/: both zips, their update files, SBOMs and SHA256SUMS
-tests/e2e/lab/setup.sh      # WordPress, Joomla 6 and 5.4 with YOOtheme Pro (needs its zips)
-tests/e2e/run.sh            # visitors, the editor, faults, other settings and plugins, on all three
+tests/e2e/lab/setup.sh      # WordPress and Joomla with YOOtheme Pro (needs its zips)
+tests/e2e/run.sh            # visitors, the editor, faults, other settings and plugins, on both
 ```
 
 `modules/consentbanner` is the whole plugin; `consentbanner-wordpress` adds WordPress's privacy page, a notice and the update

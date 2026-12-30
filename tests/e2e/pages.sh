@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 # Installs Builder Popups and the built plugin on one site, creates the pages of the checks and looks at the HTML.
 #
-# Usage: tests/e2e/pages.sh <wordpress|joomla|joomla54> [version]   (default version: 0.0.0-dev, from dist/)
+# Usage: tests/e2e/pages.sh <wordpress|joomla> [version]   (default version: 0.0.0-dev, from dist/)
 set -euo pipefail
 # shellcheck source=tests/e2e/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 site="$1"
-cms="${site%54}"
-install_zip "$site" "$(popups_zip "$cms")"
-install_zip "$site" "$root/dist/$slug-$cms-${2:-0.0.0-dev}.zip"
+install_zip "$site" "$(popups_zip "$site")"
+install_zip "$site" "$root/dist/$slug-$site-${2:-0.0.0-dev}.zip"
 seed "$site"
 for name in $(jq -r 'keys[]' "$root/dist/e2e-$site.json"); do
     html="$(curl -s -w '\nstatus=%{http_code}' "$(page_url "$site" "$name")")"

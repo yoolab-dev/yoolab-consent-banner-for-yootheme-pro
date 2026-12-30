@@ -2,7 +2,7 @@
 # What a visitor sees when the plugin breaks: the page with YOOtheme's own banner, and one log line for the owner. Each fault
 # is thrown at the start of one of the plugin's own functions, in the lab's copy, and undone again, also when the script stops.
 #
-# Usage: tests/e2e/faults.sh <wordpress|joomla|joomla54>   (after pages.sh, which installs the plugin and the pages)
+# Usage: tests/e2e/faults.sh <wordpress|joomla>   (after pages.sh, which installs the plugin and the pages)
 set -euo pipefail
 # shellcheck source=tests/e2e/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

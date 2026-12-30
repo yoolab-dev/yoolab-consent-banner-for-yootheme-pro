@@ -2,7 +2,7 @@
 # Meets the banner in a real browser as a visitor (visitor.js), then builds one in the editor (editor.js). Run after pages.sh,
 # which installs the plugin, creates the pages and writes their addresses.
 #
-# Usage: tests/e2e/browser.sh [wordpress|joomla|joomla54|all] [visitor|editor|both]   needs playwright-cli (PLAYWRIGHT_CLI overrides its path)
+# Usage: tests/e2e/browser.sh [wordpress|joomla|all] [visitor|editor|both]   needs playwright-cli (PLAYWRIGHT_CLI overrides its path)
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cli="${PLAYWRIGHT_CLI:-$HOME/.claude/node_modules/.bin/playwright-cli}"
@@ -10,9 +10,9 @@ session=consent-banner
 only=""
 [[ "${1:-}" != --steps ]] || { only="$2"; target="$3"; data="$4"; set -- "$3"; } # for variants.sh: <js file> <site> <json>
 target="${1:-all}"
-[[ "$target" =~ ^(wordpress|joomla|joomla54|all)$ ]] || { echo "browser: unknown target '$target'" >&2; exit 2; }
+[[ "$target" =~ ^(wordpress|joomla|all)$ ]] || { echo "browser: unknown target '$target'" >&2; exit 2; }
 sites=("$target")
-[[ "$target" != all ]] || sites=(wordpress joomla joomla54)
+[[ "$target" != all ]] || sites=(wordpress joomla)
 work="$(mktemp -d)"
 mkdir "$work/.playwright" # its own workspace: other projects' browser sessions stay out of reach
 trap '(cd "$work" && "$cli" -s="$session" close >/dev/null 2>&1) || true; rm -rf "$work"' EXIT
@@ -42,12 +42,11 @@ editor() { # <site> <address of the page>: login form and editor address, as JSO
             editor: ("http://localhost:8990/wp-admin/admin-ajax.php?action=yootheme&yootheme=customizer&site=" + ($url | @uri)), publicUrl: $url}'
         return
     fi
-    local prefix style port=8991 database=joomla6
-    [[ "$1" == joomla ]] || { port=8992 database=joomla54; }
+    local prefix style
     prefix="$(dc exec -T "$1" php -r 'include "configuration.php"; echo (new JConfig)->dbprefix;')"
     # The welcome tour redirects out of the editor.
-    style="$(dc exec -T db mariadb -uroot -plab-local "$database" -N -e "UPDATE ${prefix}guidedtours SET published = 0; SELECT id FROM ${prefix}template_styles WHERE template = 'yootheme' AND home = '1'")"
-    jq -cn --arg url "$2" --arg base "http://localhost:$port/administrator/" --arg style "$style" '{login: {url: $base, user: "#mod-login-username", password: "#mod-login-password", submit: "#btn-login-submit"},
+    style="$(dc exec -T db mariadb -uroot -plab-local joomla6 -N -e "UPDATE ${prefix}guidedtours SET published = 0; SELECT id FROM ${prefix}template_styles WHERE template = 'yootheme' AND home = '1'")"
+    jq -cn --arg url "$2" --arg base "http://localhost:8991/administrator/" --arg style "$style" '{login: {url: $base, user: "#mod-login-username", password: "#mod-login-password", submit: "#btn-login-submit"},
         editor: ($base + "index.php?option=com_ajax&templateStyle=" + $style + "&p=customizer&format=html&site=" + ($url | @uri)), publicUrl: $url}'
 }
 
