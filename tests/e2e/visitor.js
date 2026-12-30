@@ -141,7 +141,7 @@ async page => {
   for (const [name, change] of [
     ['deferred', html => html.replace(ourScript, tag => tag.replace('<script', '<script defer'))],
     ['last in the page', html => { const [tag] = html.match(ourScript) ?? ['']; return html.replace(tag, '').replace(/<\/body>/, () => `${tag}</body>`); }],
-    ['loaded a second late', html => html.replace(ourScript, tag => `<script>addEventListener('load', () => setTimeout(() => { const s = document.createElement('script'); s.src = ${JSON.stringify(tag.match(/src="([^"]+)"/)[1])}; document.body.append(s); }, 1000))</script>`)],
+    ['loaded a second late', html => html.replace(ourScript, tag => `<script>addEventListener('load', () => setTimeout(() => { const s = document.createElement('script'); s.src = ${JSON.stringify(tag.match(/src="([^"]+)"/)[1]).replace(/</g, '\\u003C')}; document.body.append(s); }, 1000))</script>`)],
   ]) {
     await rewrite(change);
     await visit('cb-bar');
