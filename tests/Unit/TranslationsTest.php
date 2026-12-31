@@ -60,3 +60,20 @@ it('answers in the language of the page, else in English', function () {
         ->and(Texts::get('Reject', 'nl_NL'))->toBe('Reject')
         ->and(StartingLayouts::all('fr_FR')['consentbanner-bar']['name'])->toBe('Bandeau de cookies : barre');
 });
+
+it('takes the exact language before another region of it', function () {
+    // A language of this process alone: the runs of the mutation test use one folder at the same time.
+    $language = 'q' . chr(97 + intdiv(getmypid(), 26) % 26) . chr(97 + getmypid() % 26);
+    $files = array_map(static fn(string $region): string => dirname(__DIR__, 2) . "/modules/consentbanner/texts/{$language}_{$region}.json", ['AA', 'ZZ']);
+    array_map(file_put_contents(...), $files, ['{"Reject":"other region","Accept":""}', '{"Reject":"exact"}']);
+    try {
+        expect(Language::file('texts', "{$language}-ZZ"))->toBe($files[1])
+            ->and(Language::file('texts', "{$language}_BB"))->toBe($files[0]) // the first of the alphabet
+            ->and(Texts::get('Reject', "{$language}_AA"))->toBe('other region')
+            ->and(Texts::get('Accept', "{$language}_AA"))->toBe('Accept'); // an empty translation is none
+        file_put_contents($files[0], '{"Reject":"changed"}');
+        expect(Texts::get('Reject', "{$language}_AA"))->toBe('other region'); // the file is read once per request
+    } finally {
+        array_map(unlink(...), $files);
+    }
+});
