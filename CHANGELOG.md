@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-30
+
+Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.11.0 and 0.10.3 on WordPress 7.2 and Joomla 6.2.2.
+
+### Changed
+
+- **WordPress 7.2 or Joomla 6.2.2 is now required**, the latest versions today (it was WordPress 6.7 and Joomla 5.4.12). A site on an
+  older version keeps the plugin it has and gets no more updates, security fixes included, until it updates its CMS.
+- YOOtheme's banner also shows when our popup closes without the visitor's doing: by its own timer, by site code or for another
+  popup. Before, the question was gone until the next page. Escape and a close button still close it for that page.
+
+### Security
+
+- **Visitors could be left without a cookie banner.** When a class or a style hid our popup on their screen (`uk-hidden@m` for
+  example), or site code stopped or removed it, neither our banner nor YOOtheme's showed. With the Consent Manager set to *Opt-out*, the
+  scripts then ran and nothing on the page asked. The plugin now looks whether visitors can see the banner, also after the window changes its size,
+  and shows YOOtheme's own if not. With *Opt-in*, scripts stayed blocked all along.
+
+### Fixed
+
+- **Keyboard:** links reached with the Tab key could lie behind the banner, out of sight. The page now keeps room for a bar or a
+  corner card while it is up, and moves nothing the visitor is looking at.
+- The bar stayed on the page after the visitor had answered in YOOtheme's settings window, opened by a link of the page.
+
 ## [0.1.0] - 2026-12-30
 
 First release, for WordPress and Joomla. Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.10.3 on WordPress 7.2,
