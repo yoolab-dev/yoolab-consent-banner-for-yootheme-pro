@@ -28,8 +28,6 @@ Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.10.3, 0.11.0 and 0.1
 
 ### Fixed
 
-- On a browser too busy to draw for three seconds, our bar gave way to YOOtheme's banner although nothing hid it. The plugin now waits
-  until the popup has had the time to come in.
 - **Keyboard:** links reached with the Tab key could lie behind the banner, out of sight. The page now keeps room for a bar or a
   corner card while it is up, and moves nothing the visitor is looking at.
 - **Keyboard:** on a page with a bar or a corner card, the first Tab in Chrome and Firefox skipped *Accept* and led to *Reject*; the

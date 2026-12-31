@@ -3,8 +3,11 @@ async page => {
   const { login, editor, publicUrl } = __DATA__;
   const done = [];
   const errors = [];
-  // WebKit says this on every YOOtheme page when the window changes its size, also without a script of ours.
-  const note = error => error.message === 'ResizeObserver loop completed with undelivered notifications.' || errors.push(error.message);
+  // Not ours: WebKit says the first on every YOOtheme page when the window changes its size. The second comes from the editor's own
+  // UIkit when it measures an element of the preview while the preview loads again; this plugin has no script in the editor.
+  const notOurs = error => error.message === 'ResizeObserver loop completed with undelivered notifications.'
+    || (error.message.includes('defaultView') && /(themes|templates)\/yootheme\//.test(error.stack) && !/yoolab|consentbanner|popups/.test(error.stack));
+  const note = error => notOurs(error) || errors.push(`${error.message} ${(error.stack ?? '').slice(0, 400)}`);
   page.on('pageerror', note);
   const check = (name, ok, detail = '') => {
     if (!ok) throw new Error(`FAIL ${name}: ${JSON.stringify(detail)}`);
