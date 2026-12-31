@@ -4,6 +4,8 @@ Design your cookie banner in YOOtheme Pro's builder, like any other content. An 
 [Yoolab Builder Popups](https://github.com/yoolab-dev/yoolab-builder-popups-for-yootheme-pro) for WordPress and Joomla, open
 source (MIT).
 
+**Website:** [yoolab.dev/plugins/consent-banner](https://yoolab.dev/plugins/consent-banner/) · **Guide:** [yoolab.dev/docs/consent-banner](https://yoolab.dev/docs/consent-banner/)
+
 YOOtheme Pro already has a good Consent Manager: it blocks scripts until the visitor agrees and remembers the choice. This
 plugin keeps all of that and changes one thing, what the banner looks like.
 
