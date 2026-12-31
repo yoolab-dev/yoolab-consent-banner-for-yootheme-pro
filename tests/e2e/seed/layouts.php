@@ -23,6 +23,10 @@ return static function (string $plugin, string $locale): array {
     $host = [$title('Host'), $node('html', ['content' => '<a class="prefs" href="#consent-settings">Cookie settings</a>'])];
     $offer = $popup(['title' => 'Offer', 'popup_key' => 'offer', 'trigger' => 'load', 'frequency' => 'always'], [$title('Offer')]);
     $own = $node('consentbanner_buttons', ['accept_text' => 'Tudo bem!', 'reject_text' => 'Não, obrigado', 'show_settings' => true, 'settings_text' => 'Escolher']);
+    // A starting layout with other settings of the popup.
+    $with = static fn(string $preset, array $props): array => ['props' => (object) ($props + (array) $presets["consentbanner-{$preset}"]['props'])] + $presets["consentbanner-{$preset}"];
+    $veto = "<script>document.addEventListener('popups:beforeopen', event => event.detail.key === 'popups-cookies' && event.preventDefault())</script>";
+    $links = $node('html', ['content' => implode('', array_map(static fn(int $n): string => "<p>Paragraph {$n} with a <a href=\"/?n={$n}\">link {$n}</a></p>", range(1, 60)))]);
 
     return [
         'cb-bar' => $page([...$host, $presets['consentbanner-bar'], $offer]),
@@ -34,6 +38,18 @@ return static function (string $plugin, string $locale): array {
         'cb-own-language' => $page([...$host, $popup(['title' => 'Own language', 'popup_key' => 'cookies'], [$node('consentbanner_buttons', ['show_settings' => true, 'show_policy' => true])]), $offer]),
         'cb-hidden' => $page([...$host, $popup(['title' => 'Members', 'popup_key' => 'cookies', 'audience' => 'members'], [$own])]),
         'cb-outside' => $page([...$host, $own]),
+        // Banners nobody can see on a large screen, or at all: a class on the popup, "Visibility" of the buttons, code of the site.
+        'cb-hide-bar' => $page([...$host, $with('bar', ['class' => 'uk-hidden@m']), $offer]),
+        'cb-hide-window' => $page([...$host, $with('window', ['class' => 'uk-hidden@m']), $offer]),
+        'cb-hide-buttons' => $page([...$host, $popup(['title' => 'Own', 'popup_key' => 'cookies', 'layout' => 'bar-bottom'], [$title('Cookies'), $node('consentbanner_buttons', ['visibility' => 'hidden-m'])]), $offer]),
+        'cb-veto' => $page([...$host, $node('html', ['content' => $veto]), $presets['consentbanner-bar'], $offer]),
+        // Our popup goes without an answer: by its own timer, and for another popup.
+        'cb-timer' => $page([...$host, $with('bar', ['auto_close' => 2]), $offer]),
+        'cb-swap' => $page([...$host, $popup(['title' => 'Own', 'popup_key' => 'cookies'], [$node('html', ['content' => '<a class="swap" href="#popups-offer">Offer</a>']), $own]), $offer]),
+        // Many links for the Tab key, under a bar and under a card.
+        'cb-long' => $page([...$host, $links, $presets['consentbanner-bar']]),
+        'cb-long-top' => $page([...$host, $links, $with('bar', ['layout' => 'bar-top'])]),
+        'cb-long-corner' => $page([...$host, $links, $presets['consentbanner-corner']]),
         'cb-none' => $page($host),
         'site' => $page([$presets['consentbanner-bar']]),
         // Site-wide, one banner per language: Italian and Arabic visitors have none and must get YOOtheme's own.

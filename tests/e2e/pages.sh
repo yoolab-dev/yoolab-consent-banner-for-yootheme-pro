@@ -14,7 +14,7 @@ for name in $(jq -r 'keys[]' "$root/dist/e2e-$site.json"); do
     check "$site $name: answers 200" has "$html" status=200
     check "$site $name: YOOtheme's own banner is in the page, as the way back" has "$html" 'id="consent-banner"'
     check "$site $name: blocked scripts stay out of the page" lacks "$html" "<script>window.labRan"
-    if [[ "$name" =~ ^cb-(bar|corner|window|own)$ ]]; then
+    if [[ "$name" =~ ^cb-(bar|corner|window|own|veto|timer|swap|hide-.*|long.*)$ ]]; then
         check "$site $name: accept, reject and the script" has "$(grep -c 'data-consent-button="\(accept\|reject\)" data-popups-close' <<<"$html")-$(grep -c 'consentbanner/assets/banner.js' <<<"$html")" 1-1
     fi
 done

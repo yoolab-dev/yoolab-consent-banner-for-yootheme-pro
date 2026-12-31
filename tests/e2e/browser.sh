@@ -30,7 +30,7 @@ run() { # <visitor|editor|variant> <site> <json>
         echo "$2 $1: $(grep -oE '"([^"\\]|\\.)*"' <<<"$result" | wc -l) passed"
     else
         echo "$2 $1: FAIL"
-        sed '/^### Ran/,/^```$/d' <<<"$out" | head -40 | cut -c1-600 # without the code it echoes
+        sed '/^### Ran/,/^```$/d' <<<"$out" | head -80 | cut -c1-600 # without the code it echoes
         return 1
     fi
 }

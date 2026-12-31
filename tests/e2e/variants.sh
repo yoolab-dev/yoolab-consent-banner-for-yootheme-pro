@@ -29,6 +29,10 @@ cleanup() { :; }
 if want modes; then
     seed "$site" optout
     variant "opt-out" cb-bar ours true
+    # The scripts already run here, so a visitor without a banner has no way to say no.
+    variant "opt-out, a class hides our bar" cb-hide-bar native true
+    variant "opt-out, a class hides our window" cb-hide-window native true
+    variant "opt-out, site code stops our popup" cb-veto native true
     seed "$site" none
     variant "Consent Manager off" cb-bar none true
     seed "$site" optin 1

@@ -11,7 +11,8 @@ async page => {
   const state = async () => {
     await page.waitForTimeout(2500); // delayed scripts included
     return page.evaluate(() => ({
-      banner: [...document.querySelectorAll('dialog[open] [data-consent-button="reject"]')].length ? 'ours' : document.querySelector('.tm-consent')?.getClientRects().length ? 'native' : 'none',
+      banner: Object.entries({ ours: 'dialog[open] [data-consent-button="reject"]', native: '.tm-consent [data-consent-button="reject"]' })
+        .filter(([, button]) => document.querySelector(button)?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })).map(([name]) => name).join(' and ') || 'none',
       text: document.querySelector('dialog[open]')?.innerText.toLowerCase() ?? '',
       ran: (window.labRan ?? []).includes('statistics'),
       saved: document.cookie.includes('yootheme_consent'),
@@ -26,12 +27,12 @@ async page => {
     check(`${visit}: banner ${expect.banner}, scripts ${expect.ran ? 'run' : 'wait'}`, s.banner === expect.banner && s.ran === expect.ran, s);
     check(`${visit}: texts`, texts.every(text => s.text.includes(text.toLowerCase())), s.text);
     if (lang) check(`${visit}: the page is in ${lang}`, (await page.evaluate(() => document.documentElement.lang)).toLowerCase() === lang.toLowerCase());
-    if (expect.banner !== 'ours') continue;
+    if (expect.banner === 'none') continue;
     for (const answer of ['reject', 'accept']) {
       await page.context().clearCookies();
       await page.goto(url);
       await wake();
-      await page.click(`dialog[open] [data-consent-button="${answer}"]`);
+      await page.click(`${expect.banner === 'ours' ? 'dialog[open]' : '.tm-consent'} [data-consent-button="${answer}"]`);
       s = await state();
       check(`${visit}: ${answer} is saved`, s.saved && s.banner === 'none', s);
       await page.goto(url);
