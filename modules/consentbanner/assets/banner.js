@@ -142,12 +142,25 @@
     giveBack();
   }
 
+  /**
+   * A bar or a card leaves the focus where it was: nowhere, on a page that just loaded. Builder Popups takes it back from the
+   * popup's first button for that, and browsers go on from there: the first Tab skipped that button, Accept, and led to Reject.
+   * From the dialog itself the next Tab leads to its first button.
+   * @param {HTMLDialogElement} popup
+   */
+  const startBeforeFirst = (popup) => {
+    if (popup.matches(':modal') || document.activeElement !== document.body) return;
+    popup.focus({ preventScroll: true });
+    popup.blur();
+  };
+
   const watch = () => {
     const popup = /** @type {HTMLDialogElement | null} */ (document.querySelector(`dialog[data-popups-dialog="${CSS.escape(key ?? '')}"][open]`));
     if (!popup || popup === dialog) return;
     forget();
     dialog = popup;
     arrived = false;
+    startBeforeFirst(popup);
     waitForArrival();
     watcher.observe(popup);
     check();
