@@ -8,13 +8,13 @@
 # GitHub is played by files on the site itself: WordPress through a must-use plugin that answers for
 # github.com, Joomla through the update address in its database. Not covered: GitHub's own redirects.
 #
-# Usage: bin/build.sh all <version> && VERSION=<version> tests/e2e/upgrade.sh [wordpress|joomla|all]
+# Usage: bin/build.sh all <version> && VERSION=<version> tests/e2e/upgrade.sh ["<site> <site>..."|all]   (all: wordpress joomla joomla54)
 #   FROM=0.1.0 (default) · needs gh to download that release
 set -euo pipefail
 # shellcheck source=tests/e2e/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 sites="${1:-all}"
-[[ "$sites" != all ]] || sites="wordpress joomla"
+[[ "$sites" != all ]] || sites="wordpress joomla joomla54"
 version="${VERSION:-0.0.0-dev}"
 from="${FROM:-0.1.0}"
 later=9.9.9
@@ -23,9 +23,9 @@ work="$(mktemp -d)"
 fake=wp-content/mu-plugins/consentbanner-github.php
 # shellcheck disable=SC2329 # called by the trap
 cleanup() {
-    for site in wordpress joomla; do older "$site" 0 || true; done
+    for site in $sites; do older "$site" 0 || true; done
     compose exec -T wordpress sh -c "rm -rf release-test $fake" || true
-    compose exec -T joomla rm -rf release-test || true
+    for site in joomla joomla54; do compose exec -T "$site" rm -rf release-test || true; done
     rm -rf "${work:?}"
 }
 trap cleanup EXIT
@@ -42,14 +42,20 @@ installed() { # <site>: version as the CMS sees it, and whether it is on
         sql "$1" "SELECT CONCAT(JSON_UNQUOTE(JSON_EXTRACT(manifest_cache, '\$.version')), IF(enabled = 1, ' active', ' inactive')) FROM #__extensions WHERE element = 'consentbanner' AND folder = 'system'"
     fi
 }
+# One patch below the minimum of each Joomla line, and what the installer must ask for there.
+declare -A below=([joomla]=6.2.1 [joomla54]=5.4.11) needed=([joomla]=6.2.2 [joomla54]=5.4.12)
 older() { # <site> <1|0>: the CMS says it runs a version below the plugin's minimum, or its own again
-    local file=wp-includes/version.php edit="s/^\\\$wp_version = .*/\\\$wp_version = '7.1.9';/"
-    [[ "$1" == wordpress ]] || { file=libraries/src/Version.php edit='s/MAJOR_VERSION = .*;/MAJOR_VERSION = 6;/; s/MINOR_VERSION = .*;/MINOR_VERSION = 2;/; s/PATCH_VERSION = .*;/PATCH_VERSION = 1;/'; }
+    local file=wp-includes/version.php edit="s/^\\\$wp_version = .*/\\\$wp_version = '7.1.9';/" major minor patch
+    if [[ "$1" != wordpress ]]; then
+        IFS=. read -r major minor patch <<<"${below[$1]}"
+        file=libraries/src/Version.php edit="s/MAJOR_VERSION = .*;/MAJOR_VERSION = $major;/; s/MINOR_VERSION = .*;/MINOR_VERSION = $minor;/; s/PATCH_VERSION = .*;/PATCH_VERSION = $patch;/"
+    fi
     if [[ "$2" == 1 ]]; then
         compose exec -T "$1" sh -c "cp -p $file /tmp/consentbanner-version && sed -i \"$edit\" $file"
     else
         compose exec -T "$1" sh -c "[ ! -f /tmp/consentbanner-version ] || { cp -p /tmp/consentbanner-version $file && rm /tmp/consentbanner-version; }"
     fi
+    sleep 3 # OPcache looks at files again every 2 s
 }
 kept() { # <site>: a fingerprint of every saved page and of YOOtheme's settings, the Consent Manager's among them
     if [[ "$1" == wordpress ]]; then
@@ -89,6 +95,7 @@ joomla_update() { # <site>: Extensions → Update, as an administrator; prints t
 
 new_script="$(md5sum "$root/modules/consentbanner/assets/banner.js" | cut -d' ' -f1)"
 for site in $sites; do
+    kind="$(kind "$site")"
     # A clean start: uninstalled, so nothing of an earlier run counts as kept.
     if [[ "$site" == wordpress ]]; then
         wp plugin is-installed "$slug" && wp plugin uninstall "$slug" --deactivate >/dev/null
@@ -97,7 +104,7 @@ for site in $sites; do
         [[ -z "$id" ]] || compose exec -T -u www-data "$site" php cli/joomla.php extension:remove "$id" -n >/dev/null
     fi
     install_zip "$site" "$(popups_zip "$site")"
-    install_zip "$site" "$work/from/$slug-$site-$from.zip"
+    install_zip "$site" "$work/from/$slug-$kind-$from.zip"
     seed "$site"
     sleep 3 # OPcache
     check "$site $from installed" [ "$(installed "$site")" = "$from active" ]
@@ -105,13 +112,21 @@ for site in $sites; do
     check "$site $from: with its own script" [ "$(script "$site")" != "$new_script" ]
     before="$(kept "$site")"
 
+    # Refused below the minimum, accepted right after on the site's real version: same zip, same installer.
     older "$site" 1
-    install_zip "$site" "$root/dist/$slug-$site-$version.zip" || true
+    if [[ "$site" == wordpress ]]; then
+        install_zip "$site" "$root/dist/$slug-$kind-$version.zip" || true
+    else
+        compose cp "$root/dist/$slug-$kind-$version.zip" "$site:/var/www/html/tmp/plugin.zip" >/dev/null 2>&1
+        said="$(compose exec -T -u www-data "$site" php cli/joomla.php extension:install --path=tmp/plugin.zip -n 2>&1 | tr -s '[:space:]' ' ' || true)" # the Joomla CLI breaks its lines
+        check "$site on ${below[$site]}: the installer says what is needed (${said:0:300})" has "$said" "${needed[$site]}"
+    fi
     older "$site" 0
     check "$site below the minimum: $version is refused, $from stays" [ "$(installed "$site")" = "$from active" ]
 
-    since="$(now)"
-    install_zip "$site" "$root/dist/$slug-$site-$version.zip"
+    since="$(log_mark "$site")"
+    [[ "$site" != wordpress ]] || compose exec -T wordpress sh -c ': >wp-content/debug.log'
+    install_zip "$site" "$root/dist/$slug-$kind-$version.zip"
     sleep 3
     check "$site $version installed over it, still on" [ "$(installed "$site")" = "$version active" ]
     check "$site layouts and settings untouched" [ "$(kept "$site")" = "$before" ]
@@ -139,7 +154,7 @@ PHP
         row="$(wp --user=admin eval 'require_once ABSPATH . "wp-admin/includes/admin.php"; set_current_screen("plugins"); $file = "yoolab-consent-banner-for-yootheme-pro/yoolab-consent-banner-for-yootheme-pro.php"; wp_plugin_update_row($file, get_plugins()[$file]);')"
         check "$site shows the notice on the plugins screen" has "$row" 'There is a new version of Yoolab Consent Banner'
         compose exec -T wordpress sh -c "echo changed >> release-test/$slug-wordpress-$later.zip"
-        compose run --rm -T wp-cli wp plugin update "$slug" >"$work/out.txt" 2>&1 || true
+        docker exec "$lab-wp-cli-1" wp plugin update "$slug" >"$work/out.txt" 2>&1 || true
         check "$site refuses a zip that does not match" has "$(cat "$work/out.txt")" 'does not match the checksum'
         check "$site keeps $version then" [ "$(installed "$site")" = "$version active" ]
         publish "$site"
@@ -164,4 +179,4 @@ PHP
     errors="$(log_since "$site" "$since" | grep -E 'PHP (Fatal|Warning|Parse|Deprecated|Notice)|"event":"failed"' | grep -i consentbanner || true)"
     check "$site no PHP errors from the plugin ${errors:0:600}" [ -z "$errors" ]
 done
-finish
+finish upgrade

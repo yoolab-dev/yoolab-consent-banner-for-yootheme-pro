@@ -9,10 +9,20 @@ async page => {
     done.push(name);
   };
   // The builder lays a link over the label of each element, so Playwright's own click calls the label covered.
-  const press = async locator => {
+  // Where an element is once it stands still: the panels slide in, and a click on the way hits another one.
+  const still = async locator => {
     await locator.waitFor();
-    await page.waitForTimeout(800); // the panel slides in
-    const box = await locator.boundingBox();
+    let box = null;
+    for (let same = 0, tries = 0; same < 4 && tries < 200; tries++) {
+      await page.waitForTimeout(50);
+      const now = await locator.boundingBox().catch(() => null);
+      same = now && box && ['x', 'y', 'width', 'height'].every(side => now[side] === box[side]) ? same + 1 : 0;
+      box = now;
+    }
+    return box;
+  };
+  const press = async locator => {
+    const box = await still(locator);
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   };
   const builder = async () => {
@@ -41,22 +51,33 @@ async page => {
   });
 
   await page.goto(login.url);
-  await page.locator(login.user).fill('admin');
-  await page.locator(login.password).fill('yootheme-local-123');
+  // WordPress puts the focus into the name field 200 ms after it printed the form. In Firefox and WebKit a focus that moves
+  // between the two steps of a fill sends the password into the name field. So the form must hold what was typed.
+  const [name, word] = ['admin', 'yootheme-local-123'];
+  let typed = false;
+  for (let attempt = 0; attempt < 5 && !typed; attempt++) {
+    await page.waitForTimeout(300);
+    await page.locator(login.user).fill(name);
+    await page.locator(login.password).fill(word);
+    typed = await page.locator(login.user).inputValue() === name && await page.locator(login.password).inputValue() === word;
+  }
+  if (!typed) throw new Error('FAIL the login form does not hold what was typed');
   await page.locator(login.submit).click();
-  await page.waitForLoadState('networkidle');
+  await page.locator(login.submit).waitFor({ state: 'detached' });
+  await page.waitForLoadState('load');
 
   await builder();
   await addElement();
   const icon = picker.getByRole('img', { name: 'Consent Buttons', exact: true });
   await icon.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
+  await still(icon);
   const colours = await icon.evaluate(e => [e, ...e.querySelectorAll('*')].map(part => getComputedStyle(part).stroke));
   check('the element is in the picker with its icon', colours.includes('rgb(79, 91, 240)'), colours);
   await picker.getByText('My Presets').last().click();
   await picker.getByText('Cookie banner: window').last().waitFor();
   const names = (await picker.locator('tr, li').filter({ hasText: 'Cookie banner: ' }).allTextContents()).map(t => t.trim());
   check('three starting layouts', names.length === 3, names);
+  await still(picker.getByText('Cookie banner: window').last());
   await picker.getByText('Cookie banner: window').last().click();
   await picker.waitFor({ state: 'hidden' });
   await preview.locator('[data-consent-button="accept"]').first().waitFor();
@@ -70,10 +91,19 @@ async page => {
   await press(inPanel('Cookie banner: window'));
   await press(inPanel('Consent Buttons'));
   const accept = page.locator('input[type=text]:visible, input:not([type]):visible').first();
-  await accept.waitFor();
-  await page.waitForTimeout(800);
+  await still(accept);
   const labels = await page.getByRole('heading').filter({ visible: true }).allTextContents();
   check('its settings', ['Accept button', 'Reject button'].every(l => labels.some(t => t.trim().toLowerCase() === l.toLowerCase())), labels);
+  await inPanel('Settings').click();
+  const selects = page.locator('select:visible');
+  await still(selects.first());
+  const nameless = [];
+  for (const name of ['Accept button style', 'Reject button style', 'Settings button style', 'Size', 'Arrangement']) {
+    if (await page.getByRole('combobox', { name, exact: true }).count() !== 1) nameless.push(name);
+  }
+  check('a screen reader gets the name of each of its lists', nameless.length === 0, nameless);
+  await inPanel('Content').click();
+  await still(accept);
   await accept.fill('Yes & <b>please</b>');
   await preview.getByText('Yes & <b>please</b>', { exact: true }).waitFor();
   check('live preview of a text, escaped', true);

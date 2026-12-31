@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts the e2e lab and installs YOOtheme Pro on its two sites. Safe to run again.
+# Starts the e2e lab and installs YOOtheme Pro on its five sites. Safe to run again.
 # Needs yootheme_{wp,j}_<version>.zip, see compose.sh.
 #
 # Usage: [YOOTHEME_VERSION=5.0.60] tests/e2e/lab/setup.sh
@@ -24,17 +24,24 @@ wait_for() { # <url>
     exit 2
 }
 
-wordpress() {
-    wp() { ./compose.sh run --rm -T wp-cli wp "$@" 2>/dev/null; }
-    wait_for http://localhost:8990/wp-login.php
-    wp core is-installed || wp core install --url=http://localhost:8990 --title="Consent Banner Lab" \
+# YOOtheme shows its news once per site, in a window over the whole customizer, and the suite that opens the customizer first
+# on a new site loses its clicks to it. One start of the customizer here, as the administrator, and the news count as seen.
+wordpress() { # <service> <port> <its wp-cli>
+    wp() { ./compose.sh exec -T "$cli" wp "$@" 2>/dev/null; }
+    local cli="$3" jar
+    wait_for "http://localhost:$2/wp-login.php"
+    wp core is-installed || wp core install --url="http://localhost:$2" --title="Consent Banner Lab" \
         --admin_user=admin --admin_password=yootheme-local-123 --admin_email=admin@example.test --skip-email
     wp theme install /pkg/yootheme_wp.zip --force --activate >/dev/null
-    echo "lab: WordPress $(wp core version), YOOtheme $(wp theme get yootheme --field=version)"
+    jar="$(mktemp)"
+    curl -s -o /dev/null -c "$jar" -b 'wordpress_test_cookie=WP%20Cookie%20check' -d 'log=admin&pwd=yootheme-local-123&testcookie=1' "http://localhost:$2/wp-login.php"
+    curl -s -o /dev/null -b "$jar" "http://localhost:$2/wp-admin/admin-ajax.php?action=yootheme&yootheme=customizer"
+    rm -f "$jar"
+    echo "lab: $1 WordPress $(wp core version), YOOtheme $(wp theme get yootheme --field=version), PHP $(./compose.sh exec -T "$1" php -r 'echo PHP_VERSION;')"
 }
 
 joomla() { # <service> <port> <database>
-    local prefix
+    local prefix style jar admin="http://localhost:$2/administrator/index.php"
     sql() { ./compose.sh exec -T db mariadb -uroot -plab-local "$1" -N -e "$2"; }
     wait_for "http://localhost:$2/administrator/index.php"
     prefix="$(./compose.sh exec -T "$1" php -r 'include "configuration.php"; echo (new JConfig)->dbprefix;')"
@@ -44,13 +51,25 @@ joomla() { # <service> <port> <database>
     ./compose.sh exec -T -u www-data "$1" php cli/joomla.php extension:install --path=tmp/yootheme_j.zip -n >/dev/null
     ./compose.sh exec -T "$1" rm -f tmp/yootheme_j.zip
     sql "$3" "UPDATE ${prefix}template_styles SET home = IF(template = 'yootheme', '1', '0') WHERE client_id = 0"
-    echo "lab: $1 $(./compose.sh exec -T -u www-data "$1" php cli/joomla.php --version -n | tr -d '\n'), YOOtheme style $(sql "$3" "SELECT id FROM ${prefix}template_styles WHERE template = 'yootheme' AND home = '1'")"
+    style="$(sql "$3" "SELECT id FROM ${prefix}template_styles WHERE template = 'yootheme' AND home = '1'")"
+    jar="$(mktemp)"
+    curl -s -L -o /dev/null -b "$jar" -c "$jar" --data-urlencode username=admin --data-urlencode passwd=yootheme-local-123 -d option=com_login -d task=login \
+        -d "$(curl -s -c "$jar" "$admin" | grep -oE 'name="[0-9a-f]{32}"' | head -1 | cut -d'"' -f2)=1" "$admin"
+    curl -s -o /dev/null -b "$jar" "$admin?option=com_ajax&templateStyle=$style&p=customizer&format=html"
+    rm -f "$jar"
+    echo "lab: $1 $(./compose.sh exec -T -u www-data "$1" php cli/joomla.php --version -n | tr -d '\n'), YOOtheme style $style, PHP $(./compose.sh exec -T "$1" php -r 'echo PHP_VERSION;')"
 }
 
-mkdir -p ../../../dist # or Docker creates it for the mount, owned by root
-./compose.sh up -d --wait db wordpress joomla >/dev/null 2>&1
-wordpress & wp_pid=$!
-joomla joomla 8991 joomla6 & j6_pid=$!
+mkdir -p ../../../dist # or Docker creates it for the mount, owned by root, and no build can write into it
+./compose.sh up -d --build --wait db >/dev/null 2>&1
+./compose.sh exec -T db mariadb -uroot -plab-local -e 'CREATE DATABASE IF NOT EXISTS wordpress86' # Joomla's image makes its own
+./compose.sh up -d --build --wait wordpress wp-cli joomla joomla54 wordpress-php86 wp-cli-php86 joomla-php85 >/dev/null 2>&1
+pids=()
+wordpress wordpress 8990 wp-cli & pids+=($!)
+wordpress wordpress-php86 8993 wp-cli-php86 & pids+=($!)
+joomla joomla 8991 joomla6 & pids+=($!)
+joomla joomla54 8992 joomla54 & pids+=($!)
+joomla joomla-php85 8994 joomla85 & pids+=($!)
 failed=0
-for pid in "$wp_pid" "$j6_pid"; do wait "$pid" || failed=1; done
+for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
 exit "$failed"
