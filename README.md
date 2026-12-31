@@ -24,11 +24,11 @@ Changes: [`CHANGELOG.md`](CHANGELOG.md).
 | YOOtheme Pro | 5.0.60 (older 5.0.x have critical security flaws) |
 | Yoolab Builder Popups | 0.10.3 |
 | WordPress | 7.2 |
-| Joomla | 6.2.2 |
+| Joomla | 5.4.12 or 6.2.2, the latest patch of your line |
 | PHP | 8.4 |
 
-WordPress and Joomla: each release needs the version that was the latest when it came out. A site on an older one keeps the plugin
-it has and gets no updates until the CMS is updated.
+WordPress and Joomla: each release needs the versions that were the latest when it came out, on Joomla the latest patch of every
+line Joomla still maintains. A site on an older one keeps the plugin it has and gets no updates until the CMS is updated.
 
 On Joomla, enable the plugin after installing (System → Plugins → "System - Yoolab Consent Banner for YOOtheme Pro").
 Without Builder Popups or YOOtheme Pro it does nothing.

@@ -4,12 +4,13 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ## [0.1.1] - 2026-12-30
 
-Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.11.0 and 0.10.3 on WordPress 7.2 and Joomla 6.2.2.
+Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.11.0 on WordPress 7.2, Joomla 6.2.2 and Joomla 5.4.12.
 
 ### Changed
 
-- **WordPress 7.2 or Joomla 6.2.2 is now required**, the latest versions today (it was WordPress 6.7 and Joomla 5.4.12). A site on an
-  older version keeps the plugin it has and gets no more updates, security fixes included, until it updates its CMS.
+- **WordPress 7.2 is now required**, the latest version today (it was 6.7). On Joomla the minimum stays the latest patch of each line
+  that Joomla maintains, 5.4.12 or 6.2.2. A site on an older version keeps the plugin it has and gets no more updates, security
+  fixes included, until it updates its CMS.
 - YOOtheme's banner also shows when our popup closes without the visitor's doing: by its own timer, by site code or for another
   popup. Before, the question was gone until the next page. Escape and a close button still close it for that page.
 
