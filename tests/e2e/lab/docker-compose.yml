@@ -1,6 +1,6 @@
 # Consent Banner's own e2e lab: WordPress and Joomla, each with YOOtheme Pro. Local only;
 # every credential here is a throwaway. Start and install with ./setup.sh, remove with
-# `./compose.sh down -v`. Separate from page-builder/sandbox, so other sessions are not disturbed.
+# `./compose.sh down -v`. It has its own project name, volumes and ports, so it disturbs no other stack.
 #   WordPress http://localhost:8990 · Joomla http://localhost:8991 (admin / yootheme-local-123)
 # Gap vs. a real site: fresh installs without content, no HTTPS, one shared database server.
 name: consentbanner-hardening-lab
