@@ -4,13 +4,18 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ## [0.1.1] - 2026-12-30
 
-Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.11.0 on WordPress 7.2, Joomla 6.2.2 and Joomla 5.4.12.
+Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.10.3, 0.11.0 and 0.11.1 on WordPress 7.2, Joomla 6.2.2 and Joomla 5.4.12.
 
 ### Changed
 
 - **WordPress 7.2 is now required**, the latest version today (it was 6.7). On Joomla the minimum stays the latest patch of each line
   that Joomla maintains, 5.4.12 or 6.2.2. A site on an older version keeps the plugin it has and gets no more updates, security
   fixes included, until it updates its CMS.
+- The code is now checked against WordPress's and Joomla's own code, on both Joomla lines, and for functions they have deprecated.
+  Nothing changes on your site.
+- Development: `composer mutate` puts some 450 small faults into the core and the update notice, one at a time, and fails when the
+  unit tests notice fewer than 95 % of them. The browser tests answer the banner with the keyboard alone and look at it with
+  axe-core, in Chrome, Firefox and WebKit, on five sites, two of them on the newest PHP. Nothing changes on your site.
 - YOOtheme's banner also shows when our popup closes without the visitor's doing: by its own timer, by site code or for another
   popup. Before, the question was gone until the next page. Escape and a close button still close it for that page.
 
@@ -25,6 +30,10 @@ Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.11.0 on WordPress 7.
 
 - **Keyboard:** links reached with the Tab key could lie behind the banner, out of sight. The page now keeps room for a bar or a
   corner card while it is up, and moves nothing the visitor is looking at.
+- **Keyboard:** on a page with a bar or a corner card, the first Tab in Chrome and Firefox skipped *Accept* and led to *Reject*; the
+  visitor had to go back or through the whole page to reach it. It now leads to *Accept*, then *Reject*, *Manage settings* and the
+  policy.
+- **Screen readers in the builder:** the lists of the Consent Buttons element (button styles, size, arrangement) had no name.
 - The bar stayed on the page after the visitor had answered in YOOtheme's settings window, opened by a link of the page.
 
 ## [0.1.0] - 2026-12-30
