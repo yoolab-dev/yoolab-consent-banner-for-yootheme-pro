@@ -244,6 +244,21 @@ async first => {
     }
   });
 
+  part('a busy browser', async ({ page, wait, settle, visit }) => {
+    // It draws nothing for five seconds: the opening animation stays at its start, transparent. Set back again and again here.
+    await page.addInitScript(() => {
+      document.addEventListener('popups:open', event => {
+        if (event.detail.key !== 'popups-cookies') return;
+        const hold = setInterval(() => document.querySelector('dialog[data-popups-dialog="popups-cookies"]').getAnimations().forEach(animation => { animation.currentTime = 0; }), 10);
+        setTimeout(() => { clearInterval(hold); window.labDraws = true; }, 5000);
+      });
+    });
+    await visit('cb-bar');
+    await page.waitForFunction(() => window.labDraws, null, { timeout: LONG }).catch(() => {});
+    await wait(3500);
+    only('a browser that draws nothing for five seconds', 'ours', await settle(ours));
+  });
+
   part('background tab, settings by a link, another popup first', async ({ page, settle, wait, visit, rewrite, unroute, tryTo }) => {
     // A tab opened in the background: the browser does not play the opening animation there, so the popup stays transparent.
     await rewrite(html => html.replace('</head>', '<style id="lab-still">.popups-dialog[open] { animation-play-state: paused !important }</style></head>')

@@ -104,10 +104,14 @@
 
   const watcher = new ResizeObserver(() => requestAnimationFrame(check)); // its size, a class that hides it, its removal
 
+  /** The browser has not drawn it yet: a busy machine shows no frame for seconds, and the popup stands still, transparent. */
+  const comingIn = () => dialog?.getAnimations().some((animation) => animation.playState === 'running' && Number(animation.currentTime) < 3000) === true;
+
   const waitForArrival = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (document.hidden) return; // no animation runs in a background tab; "visibilitychange" starts again
+      if (comingIn()) return waitForArrival();
       arrived = true;
       check();
     }, 3000);
