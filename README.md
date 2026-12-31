@@ -21,9 +21,12 @@ Changes: [`CHANGELOG.md`](CHANGELOG.md).
 |---|---|
 | YOOtheme Pro | 5.0.60 (older 5.0.x have critical security flaws) |
 | Yoolab Builder Popups | 0.10.3 |
-| WordPress | 6.7 |
-| Joomla | 5.4.12 or 6.2.2 |
+| WordPress | 7.2 |
+| Joomla | 6.2.2 |
 | PHP | 8.4 |
+
+WordPress and Joomla: each release needs the version that was the latest when it came out. A site on an older one keeps the plugin
+it has and gets no updates until the CMS is updated.
 
 On Joomla, enable the plugin after installing (System → Plugins → "System - Yoolab Consent Banner for YOOtheme Pro").
 Without Builder Popups or YOOtheme Pro it does nothing.
@@ -58,8 +61,12 @@ To let visitors change their mind later, link to `#consent-settings` in the foot
 - **Popups wait.** While the choice is missing, other automatic popups of Builder Popups stay closed.
 - **On the privacy policy page** a window would cover what the visitor wants to read. There YOOtheme's own banner shows instead.
   Bars and corner cards stay.
-- **If ours cannot show**, YOOtheme's own banner does: no such popup on the page, a popup outside its dates or audience, a plugin
-  missing, or a fault. The PHP error log then has a line with `"event":"failed"`.
+- **If visitors cannot see ours**, they get YOOtheme's own banner: no such popup on the page, a popup outside its dates or audience, a
+  class or a style that hides it on their screen (`uk-hidden@m` for example), site code that stops, closes or removes it, a plugin
+  missing, or a fault. After a fault the PHP error log has a line with `"event":"failed"`; the browser's console names a popup that
+  opened and could not be seen.
+- **Room for the banner.** While a bar or a corner card is up, the page keeps room for it, so a link reached with the Tab key does not
+  end up behind it. Choose a bar at the bottom when your site header stays at the top of the window: a bar at the top covers it.
 - **Script optimizers** may combine files, but must not delay one inline script: the one that holds the Consent Manager's settings.
   With it delayed, YOOtheme Pro shows no banner at all, with or without this plugin. If yours disappears, add
   `yootheme.consent` to the optimizer's exclusions. Tested that way with LiteSpeed Cache and Autoptimize.
