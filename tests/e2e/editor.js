@@ -3,7 +3,9 @@ async page => {
   const { login, editor, publicUrl } = __DATA__;
   const done = [];
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+  // WebKit says this on every YOOtheme page when the window changes its size, also without a script of ours.
+  const note = error => error.message === 'ResizeObserver loop completed with undelivered notifications.' || errors.push(error.message);
+  page.on('pageerror', note);
   const check = (name, ok, detail = '') => {
     if (!ok) throw new Error(`FAIL ${name}: ${JSON.stringify(detail)}`);
     done.push(name);
@@ -69,10 +71,22 @@ async page => {
   await builder();
   await addElement();
   const icon = picker.getByRole('img', { name: 'Consent Buttons', exact: true });
-  await icon.scrollIntoViewIfNeeded();
-  await still(icon);
-  const colours = await icon.evaluate(e => [e, ...e.querySelectorAll('*')].map(part => getComputedStyle(part).stroke));
-  check('the element is in the picker with its icon', colours.includes('rgb(79, 91, 240)'), colours);
+  // Asked in the page: on a busy machine Playwright's WebKit sometimes calls this icon hidden for good while it is on the screen.
+  await icon.waitFor({ state: 'attached' });
+  const look = () => icon.evaluate(e => new Promise(resolve => {
+    e.scrollIntoView({ block: 'center' });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const box = e.getBoundingClientRect();
+      const spot = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      resolve({ seen: box.width > 0 && spot !== null && spot.closest('.uk-card') === e.closest('.uk-card'), colours: [e, ...e.querySelectorAll('*')].map(part => getComputedStyle(part).stroke) });
+    }));
+  }));
+  let shown = await look();
+  for (let tries = 0; tries < 50 && !shown.seen; tries++) {
+    await page.waitForTimeout(100); // the window comes in
+    shown = await look();
+  }
+  check('the element is in the picker with its icon', shown.seen && shown.colours.includes('rgb(79, 91, 240)'), shown);
   await picker.getByText('My Presets').last().click();
   await picker.getByText('Cookie banner: window').last().waitFor();
   const names = (await picker.locator('tr, li').filter({ hasText: 'Cookie banner: ' }).allTextContents()).map(t => t.trim());
@@ -113,7 +127,7 @@ async page => {
 
   const visitor = await page.context().browser().newContext();
   const site = await visitor.newPage();
-  site.on('pageerror', error => errors.push(error.message));
+  site.on('pageerror', note);
   await site.goto(publicUrl);
   const banner = site.locator('dialog[open][aria-label="Cookie banner: window"]');
   await banner.waitFor();
