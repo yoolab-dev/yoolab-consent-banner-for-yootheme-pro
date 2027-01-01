@@ -67,15 +67,15 @@ for file in "${files[@]}"; do # an update that stopped halfway
 done
 
 # Builder Popups switched off: the element is still in the page's layout, but nothing opens.
-trap 'repair; look_at_files "$site" usual; plugin "$site" on popups' EXIT
-plugin "$site" off popups
+trap 'repair; look_at_files "$site" usual; switch "$site" on popups' EXIT
+switch "$site" off popups
 out="$(page)"
 check "$site without Builder Popups: the page is served" served "$out"
 check "$site without Builder Popups: YOOtheme's banner" broken "$out"
 if [[ "$site" == wordpress* ]]; then
     check "$site without Builder Popups: the owner is told" has "$(wp --user=admin eval 'require_once ABSPATH . "wp-admin/includes/admin.php"; set_current_screen("plugins"); do_action("admin_notices");')" 'needs the plugin Yoolab Builder Popups'
 fi
-plugin "$site" on popups
+switch "$site" on popups
 check "$site repaired: our banner" whole "$(page)"
 silent "$site" "through all faults, deprecations" "$start" Deprecated
 finish "$site faults"

@@ -80,7 +80,7 @@ install_zip() { # <site> <zip on this machine>, through the CMS's own installer
         docker exec -u www-data "$lab-$1-1" php cli/joomla.php extension:install --path=tmp/plugin.zip -n >/dev/null
     fi
 }
-plugin() { # <site> <on|off> [element]: this plugin, or Builder Popups with "popups"
+switch() { # <site> <on|off> [element]: this plugin, or Builder Popups with "popups"
     local name="${3:-consentbanner}"
     if [[ "$1" == wordpress* ]]; then
         [[ "$name" == consentbanner ]] && name="$slug" || name=yoolab-builder-popups-for-yootheme-pro

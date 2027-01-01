@@ -13,7 +13,7 @@ stress="${STRESS:?set STRESS to the load test script}"
 [[ -x "$stress" ]] || { echo "stress: $stress not found; set STRESS" >&2; exit 2; }
 
 if [[ "${2:-}" =~ ^(0|1)$ ]]; then # off or on: called by the load script between its rounds
-    plugin "$site" "$([[ $2 == 1 ]] && echo on || echo off)"
+    switch "$site" "$([[ $2 == 1 ]] && echo on || echo off)"
     [[ "$site" == wordpress* ]] || clean_cache "$site"
     exit
 fi

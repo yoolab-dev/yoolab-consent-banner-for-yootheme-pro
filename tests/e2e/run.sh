@@ -32,7 +32,7 @@ site="$sites"
 [[ -n "${base[$site]:-}" ]] || { echo "run: unknown site '$site' (one of: $all_sites)" >&2; exit 2; }
 work="$(mktemp -d)"
 off= # set while the plugin is off
-trap '[[ -z "$off" ]] || plugin "$site" on; rm -rf "${work:?}"' EXIT
+trap '[[ -z "$off" ]] || switch "$site" on; rm -rf "${work:?}"' EXIT
 
 since="$(log_mark "$site")"
 "$here/pages.sh" "$site" "$VERSION" || failed=1
@@ -54,13 +54,13 @@ cat "$work/visitor" "$work/editor"
 # The page with the plugin off is the measure: what is wrong there is the theme's or the content's.
 for mode in without with; do
     off=1
-    plugin "$site" "$([[ $mode == with ]] && echo on || echo off)"
+    switch "$site" "$([[ $mode == with ]] && echo on || echo off)"
     [[ $mode == without ]] || off=
     [[ "$site" == wordpress* ]] || clean_cache "$site"
     "$here/browser.sh" "$site" a11y "$mode" "$work/seen" || failed=1
     [[ -s "$work/seen" ]] || { echo "FAIL $site: no measure from the page without the plugin"; failed=1; break; }
 done
-if [[ -n "$off" ]]; then plugin "$site" on; off=; fi
+if [[ -n "$off" ]]; then switch "$site" on; off=; fi
 silent "$site" "in the browser" "$since"
 if [[ "$browser" == chrome ]]; then
     "$here/faults.sh" "$site" || failed=1

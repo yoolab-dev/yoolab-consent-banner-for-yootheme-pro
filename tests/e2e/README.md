@@ -37,6 +37,7 @@ these sites.
 | `faults.sh <site>` | Makes one function of the plugin fail at a time, hides a file, or switches Builder Popups off, and expects YOOtheme's own banner and one log line |
 | `variants.sh <site> [variant…]` | Opt-out (also with our banner hidden), Consent Manager off, site-wide popups, German, five languages on one Joomla site, Polylang, page caches and script optimizers (installed from WordPress.org and removed again) |
 | `upgrade.sh [sites]` | Installs the published 0.1.0, updates it with the package in `dist/`, then by each CMS's own updater. An older CMS is refused, layouts and settings stay. Needs `gh` |
+| `works.py <site> <prepare\|address>` | Two pages with the banner for a load test, and their addresses. For `load-lanes.sh` of the `yootheme-plugin-repo` skill |
 | `stress.sh <site>` | A page with the banner under load, with the plugin off and on in turns. Needs `stress.sh` of the `yootheme-plugin-repo` skill |
 
 The browser scripts use `playwright-cli` in sessions of their own, without a window. PHP must report nothing about the plugin
