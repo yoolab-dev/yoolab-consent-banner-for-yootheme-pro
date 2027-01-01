@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the e2e lab and installs YOOtheme Pro on its five sites. Safe to run again.
-# Needs yootheme_{wp,j}_<version>.zip, see compose.sh.
+# Needs unzip and yootheme_{wp,j}_<version>.zip, see compose.sh.
 #
 # Usage: [YOOTHEME_VERSION=5.0.60] [LANE=<n>] tests/e2e/lab/setup.sh   (LANE: a copy, see compose.sh)
 set -euo pipefail
@@ -28,10 +28,21 @@ wait_for() { # <url>
 # YOOtheme shows its news once per site, in a window over the whole customizer, and the suite that opens the customizer first
 # on a new site loses its clicks to it. One start of the customizer here, as the administrator, and the news count as seen.
 open_once() { # <site> <file with the administrator's cookies> <address of the customizer>
-    local code
-    code="$(curl -s -o /dev/null -w '%{http_code}' -b "$2" "$3")"
+    local page
+    page="$(curl -s -w '\nstatus=%{http_code}' -b "$2" "$3")"
     rm -f "$2"
-    [[ "$code" == 200 ]] || { echo "lab: $1: the customizer answers $code, so its news are still to come" >&2; return 1; }
+    [[ "$page" == *$'\nstatus=200' ]] || { echo "lab: $1: the customizer does not open (${page##*$'\n'}), so its news are still to come" >&2; return 1; }
+    [[ "$page" == *'yootheme.styler = {"update":false,'* ]] || { echo "lab: $1: YOOtheme would compile its style in the first browser, see compiled()" >&2; return 1; }
+}
+
+# A browser that opens the customizer on a new site also compiles the style and writes the theme's CSS. run.sh has visitors on the
+# site at that moment: one got half of the old file and half of the new, and a banner that a class should hide stayed. The CSS
+# that YOOtheme ships counts as compiled once it has the name of the style and, without WooCommerce, none of the shop's rules.
+compiled() { # <site> <zip of YOOtheme> <its folder css> <the theme's folder on the site> <number of the style>
+    local direction
+    for direction in '' .rtl; do
+        unzip -p "$packages/$2" "$3/theme$direction.css" | sed 's/\.woocommerce/.no-shop/g' | ./compose.sh exec -T -u www-data "$1" sh -c 'cat >"$1"' sh "$4/css/theme.$5$direction.css"
+    done
 }
 
 wordpress() { # <service> <port> <its wp-cli>
@@ -41,6 +52,7 @@ wordpress() { # <service> <port> <its wp-cli>
     wp core is-installed || wp core install --url="http://$host:$2" --title="Consent Banner Lab" \
         --admin_user=admin --admin_password=yootheme-local-123 --admin_email=admin@example.test --skip-email
     wp theme install /pkg/yootheme_wp.zip --force --activate >/dev/null
+    compiled "$1" "yootheme_wp_$YOOTHEME_VERSION.zip" yootheme/css wp-content/themes/yootheme 1
     jar="$(mktemp)"
     curl -s -o /dev/null -c "$jar" -b 'wordpress_test_cookie=WP%20Cookie%20check' -d 'log=admin&pwd=yootheme-local-123&testcookie=1' "http://$host:$2/wp-login.php"
     open_once "$1" "$jar" "http://$host:$2/wp-admin/admin-ajax.php?action=yootheme&yootheme=customizer"
@@ -59,6 +71,7 @@ joomla() { # <service> <port> <database>
     ./compose.sh exec -T "$1" rm -f tmp/yootheme_j.zip
     sql "$3" "UPDATE ${prefix}template_styles SET home = IF(template = 'yootheme', '1', '0') WHERE client_id = 0"
     style="$(sql "$3" "SELECT id FROM ${prefix}template_styles WHERE template = 'yootheme' AND home = '1'")"
+    compiled "$1" "yootheme_j_$YOOTHEME_VERSION.zip" packages/tpl_template/css templates/yootheme "$style"
     jar="$(mktemp)"
     curl -s -L -o /dev/null -b "$jar" -c "$jar" --data-urlencode username=admin --data-urlencode passwd=yootheme-local-123 -d option=com_login -d task=login \
         -d "$(curl -s -c "$jar" "$admin" | grep -oE 'name="[0-9a-f]{32}"' | head -1 | cut -d'"' -f2)=1" "$admin"
