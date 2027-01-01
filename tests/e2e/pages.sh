@@ -20,7 +20,7 @@ sleep 3 # OPcache looks at files again every 2 s
 seed "$site"
 run_at="$(runs "$site")"
 echo "$run_at"
-for name in $(jq -r 'keys[]' "$root/dist/e2e-$site.json"); do
+for name in $(jq -r 'keys[]' "$(addresses "$site")"); do
     html="$(curl -s -w '\nstatus=%{http_code}' "$(page_url "$site" "$name")")"
     check "$site $name: answers 200" has "$html" status=200
     check "$site $name: YOOtheme's own banner is in the page, as the way back" has "$html" 'id="consent-banner"'

@@ -16,6 +16,7 @@ Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.10.3, 0.11.0 and 0.1
 - Development: `composer mutate` puts some 450 small faults into the core and the update notice, one at a time, and fails when the
   unit tests notice fewer than 95 % of them. The browser tests answer the banner with the keyboard alone and look at it with
   axe-core, in Chrome, Firefox and WebKit, on five sites, two of them on the newest PHP. Nothing changes on your site.
+- Development: the browsers and the upgrade test can run at the same time, each on its own copy of the lab (`LANE=<n>`).
 - YOOtheme's banner also shows when our popup closes without the visitor's doing: by its own timer, by site code or for another
   popup. Before, the question was gone until the next page. Escape and a close button still close it for that page.
 

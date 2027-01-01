@@ -3,11 +3,12 @@
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 slug=yoolab-consent-banner-for-yootheme-pro
-lab=consentbanner-hardening-lab
+lab="consentbanner-hardening-lab${LANE:+-$LANE}" # the containers are named after it; LANE: a copy, see lab/compose.sh
+host="$([[ -n "${LANE:-}" ]] && echo "127.0.0.$((LANE + 1))" || echo localhost)"
 all_sites="wordpress joomla joomla54 wordpress-php86 joomla-php85"
 # A name that starts with "wordpress" is a WordPress site, any other a Joomla site. The last two run the newest PHP.
-declare -A base=([wordpress]=http://localhost:8990 [joomla]=http://localhost:8991 [joomla54]=http://localhost:8992
-    [wordpress-php86]=http://localhost:8993 [joomla-php85]=http://localhost:8994)
+declare -A base=([wordpress]="http://$host:8990" [joomla]="http://$host:8991" [joomla54]="http://$host:8992"
+    [wordpress-php86]="http://$host:8993" [joomla-php85]="http://$host:8994")
 declare -A database=([wordpress]=wordpress [joomla]=joomla6 [joomla54]=joomla54 [wordpress-php86]=wordpress86 [joomla-php85]=joomla85)
 failed=0
 passed=0
@@ -49,23 +50,25 @@ fetch() { # <file> <address> [sha256]: once, also when two sites ask at the same
     [[ -z "${3:-}" ]] || sha256sum -c --quiet <<<"$3  $part" || { rm -f "$part"; return 1; }
     mv "$part" "$1"
 }
-seed() { # <site> [optin|optout|none] [site-wide popups: 0|1] [locale]: writes dist/e2e-<site>.json, {page: address}
-    local type="${2:-optin}" sitewide="${3:-0}"
+addresses() { echo "$root/dist/e2e-$1${LANE:+-$LANE}.json"; } # <site>: the file {page: address} that seed writes; the copies of the lab share dist/
+seed() { # <site> [optin|optout|none] [site-wide popups: 0|1] [locale]: creates the pages and writes their addresses
+    local type="${2:-optin}" sitewide="${3:-0}" file
+    file="$(addresses "$1")"
     if [[ "$1" == wordpress* ]]; then
-        wp_on "$1" eval-file /e2e/seed/wordpress.php "$type" "$sitewide" >"$root/dist/e2e-$1.json"
+        wp_on "$1" eval-file /e2e/seed/wordpress.php "$type" "$sitewide" >"$file"
     else
         docker exec "$lab-$1-1" rm -rf tmp/seed
         docker cp -q "$here/seed" "$lab-$1-1:/var/www/html/tmp/seed"
-        docker exec "$lab-$1-1" php tmp/seed/joomla.php "$type" "$sitewide" "${4:-en_GB}" | jq --arg base "${base[$1]}" 'map_values($base + .)' >"$root/dist/e2e-$1.json"
+        docker exec "$lab-$1-1" php tmp/seed/joomla.php "$type" "$sitewide" "${4:-en_GB}" | jq --arg base "${base[$1]}" 'map_values($base + .)' >"$file"
         clean_cache "$1"
     fi
-    jq -e length "$root/dist/e2e-$1.json" >/dev/null
+    jq -e length "$file" >/dev/null
 }
 clean_cache() { # <joomla site>. Then one request: Joomla writes its language cache again, and a request that reads a half-written file of it gets an error page, with or without the plugin
     docker exec -u www-data "$lab-$1-1" php cli/joomla.php cache:clean -n >/dev/null
     curl -sL -o /dev/null "${base[$1]}/"
 }
-page_url() { jq -r --arg name "$2" '.[$name]' "$root/dist/e2e-$1.json"; } # <site> <page>
+page_url() { jq -r --arg name "$2" '.[$name]' "$(addresses "$1")"; } # <site> <page>
 install_zip() { # <site> <zip on this machine>, through the CMS's own installer
     if [[ "$1" == wordpress* ]]; then
         docker cp -q "$2" "$lab-$1-1:/var/www/html/consentbanner-test.zip"

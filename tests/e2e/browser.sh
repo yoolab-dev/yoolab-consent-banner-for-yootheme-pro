@@ -14,9 +14,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cli="${PLAYWRIGHT_CLI:-playwright-cli}"
 site="${1:-}" steps="${2:-}"
 [[ -n "$site" && -n "${base[$site]:-}" && "$steps" =~ ^(visitor|editor|a11y|variant)$ ]] || { sed -n '6,9p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
-pages="$root/dist/e2e-$site.json"
+pages="$(addresses "$site")"
 [[ -f "$pages" ]] || { echo "browser: run pages.sh $site first" >&2; exit 2; }
-session="consent-banner-$$" # its own, so the sites can be tested at the same time
+session="consent-banner${LANE:+-$LANE}-$$" # its own, so the sites can be tested at the same time
 work="$(mktemp -d)"
 trap '(cd "$root" && "$cli" -s="$session" close >/dev/null 2>&1) || true; rm -rf "${work:?}"' EXIT
 mkdir -p "$root/.playwright" # the nearest one scopes the session: other projects' browsers stay out of reach

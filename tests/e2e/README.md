@@ -17,6 +17,14 @@ tests/e2e/run.sh joomla54  # one site
 | `wordpress-php86` | localhost:8993 | WordPress, latest | 8.6 |
 | `joomla-php85` | localhost:8994 | Joomla 6, latest patch | 8.5, the newest its image has |
 
+`LANE=<1 to 9>` before `setup.sh` and `run.sh` works on a **copy of the whole lab** with its own sites, on 127.0.0.2, 127.0.0.3, … with the
+same ports. Two suites at the same time need a copy each, and `BUILT=1` after one `bin/build.sh all 0.0.0-dev`, because they share `dist/`:
+
+```bash
+LANE=1 tests/e2e/lab/setup.sh && LANE=1 BUILT=1 tests/e2e/run.sh   # about 3 GB of memory for each copy
+LANE=1 tests/e2e/lab/compose.sh stop                               # down -v removes the copy
+```
+
 The sites are tested at the same time. Every run **replaces the pages named `cb-…`** and YOOtheme's Consent Manager settings of
 these sites.
 
