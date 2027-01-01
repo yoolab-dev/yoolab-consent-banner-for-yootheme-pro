@@ -48,6 +48,7 @@ fetch() { # <file> <address> [sha256]: once, also when two sites ask at the same
     part="$(mktemp "$1.XXXXXX")"
     curl -fsSL -o "$part" "$2" || { rm -f "$part"; return 1; }
     [[ -z "${3:-}" ]] || sha256sum -c --quiet <<<"$3  $part" || { rm -f "$part"; return 1; }
+    chmod 644 "$part" # mktemp makes it private, and the web server in the container has to read it
     mv "$part" "$1"
 }
 addresses() { echo "$root/dist/e2e-$1${LANE:+-$LANE}.json"; } # <site>: the file {page: address} that seed writes; the copies of the lab share dist/
