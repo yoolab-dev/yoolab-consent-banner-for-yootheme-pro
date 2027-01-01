@@ -3,25 +3,22 @@
 # page must not get much slower. First checks that switching the plugin really adds and removes the buttons.
 # The load itself comes from stress.sh of the yootheme-plugin-repo skill (needs vegeta); STRESS is its path.
 #
-# Usage: tests/e2e/stress.sh <wordpress|joomla|joomla54>   (after run.sh or pages.sh, which installs the plugin and the pages)
+# Usage: tests/e2e/stress.sh <site>   (after run.sh or pages.sh, which installs the plugin and the pages)
 set -euo pipefail
 # shellcheck source=tests/e2e/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 site="${1:-}"
-[[ -n "$site" && -n "${base[$site]:-}" ]] || { echo "stress: wordpress, joomla or joomla54" >&2; exit 2; }
+[[ -n "$site" && -n "${base[$site]:-}" ]] || { echo "stress: one of: $all_sites" >&2; exit 2; }
 stress="${STRESS:?set STRESS to the load test script}"
 [[ -x "$stress" ]] || { echo "stress: $stress not found; set STRESS" >&2; exit 2; }
 
 if [[ "${2:-}" =~ ^(0|1)$ ]]; then # off or on: called by the load script between its rounds
-    if [[ "$site" == wordpress ]]; then
-        wp plugin "$([[ $2 == 1 ]] && echo activate || echo deactivate)" "$slug" >/dev/null
-    else
-        sql "$site" "UPDATE #__extensions SET enabled = $2 WHERE element = 'consentbanner' AND folder = 'system'"
-        compose exec -T -u www-data "$site" php cli/joomla.php cache:clean -n >/dev/null
-    fi
+    switch "$site" "$([[ $2 == 1 ]] && echo on || echo off)"
+    [[ "$site" == wordpress* ]] || clean_cache "$site"
     exit
 fi
 
+docker exec "$lab-$site-1" test -d "$(folder "$site")" || { echo "stress: the plugin is not installed on $site, so there is nothing to compare. Run tests/e2e/pages.sh $site first" >&2; exit 2; }
 self="$(printf '%q' "$here/stress.sh")"
 trap '"$here/stress.sh" "$site" 1' EXIT # never leave the site without the plugin
 url="$(page_url "$site" cb-bar)"

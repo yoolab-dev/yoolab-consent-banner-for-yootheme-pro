@@ -45,8 +45,8 @@ return new class () implements ServiceProviderInterface {
                 if (PHP_VERSION_ID < 80400) {
                     $problems[] = 'PHP 8.4 or newer (this site runs ' . PHP_VERSION . ')';
                 }
-                // The oldest supported branch and the current one, at the releases that fixed the critical
-                // 2026 core advisories (CVE-2026-123214, CVE-2026-133347).
+                // The latest patch of the site's own Joomla line, on the day of the release. The update feed names the same
+                // lines, but cannot express the patch.
                 $minimum = version_compare(JVERSION, '6.0', '>=') ? '6.2.2' : '5.4.12';
                 if (version_compare(JVERSION, $minimum, '<')) {
                     $problems[] = 'Joomla ' . $minimum . ' or newer (this site runs ' . JVERSION . ')';
