@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.1] - 2026-12-30
+## [0.1.1] - 2027-01-01
 
 Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.10.3, 0.11.0 and 0.11.1 on WordPress 7.2, Joomla 6.2.2 and Joomla 5.4.12.
 
