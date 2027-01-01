@@ -46,14 +46,25 @@ namespace Joomla\CMS\Installer {
 }
 
 namespace Joomla\CMS\Language {
-    /** Reads the package's own texts, as Joomla has by the time it runs the installer script. */
+    /** Knows no text until the installer script loads the package's own, as in Joomla's console; answers the key until then. */
     final class Text
     {
         public static string $language = 'en-GB';
 
+        /** @var array<string, string> */
+        private static array $texts = [];
+
+        /** Joomla's Language::load(); the application's getLanguage() answers an instance of this class. */
+        public function load(string $extension, string $base): bool
+        {
+            self::$texts = (array) parse_ini_file("{$base}/language/" . self::$language . "/{$extension}.ini", false, INI_SCANNER_RAW);
+
+            return true;
+        }
+
         public static function _(string $key): string
         {
-            return (string) parse_ini_file(dirname(__DIR__, 2) . '/build/joomla/language/' . self::$language . '/plg_system_consentbanner.sys.ini', false, INI_SCANNER_RAW)[$key];
+            return self::$texts[$key] ?? $key;
         }
 
         public static function sprintf(string $key, string ...$values): string

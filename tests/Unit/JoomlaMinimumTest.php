@@ -16,7 +16,7 @@ const JOOMLA_FEED = '(5\.4|6\.[2-9])\.';
 function joomlaPreflight(string $joomla, string $type, string $language = 'en-GB'): array
 {
     $code = 'define("JVERSION", $argv[1]); require "tests/doubles/joomla.php"; Joomla\CMS\Language\Text::$language = $argv[3];'
-        . ' $app = new class { public array $messages = []; public function enqueueMessage(string $text, string $type = "message"): void { $this->messages[] = "$type: $text"; } };'
+        . ' $app = new class { public array $messages = []; public function enqueueMessage(string $text, string $type = "message"): void { $this->messages[] = "$type: $text"; } public function getLanguage(): object { return new Joomla\CMS\Language\Text(); } };'
         . ' $GLOBALS["joomla_test"] = ["application" => $app]; $container = new Joomla\DI\Container();'
         . ' (require "build/joomla/script.php")->register($container);'
         . ' $ok = $container->entries[Joomla\CMS\Installer\InstallerScriptInterface::class]->preflight($argv[2], new Joomla\CMS\Installer\InstallerAdapter());'
