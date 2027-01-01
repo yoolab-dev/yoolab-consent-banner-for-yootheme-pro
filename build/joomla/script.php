@@ -10,6 +10,7 @@ declare(strict_types=1);
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Installer\InstallerScriptInterface;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
@@ -43,20 +44,21 @@ return new class () implements ServiceProviderInterface {
                 // Joomla ignores a minimum PHP in the install manifest; this is the only guard. The plugin's
                 // code targets PHP 8.4 and would break every request on older PHP with a parse error.
                 if (PHP_VERSION_ID < 80400) {
-                    $problems[] = 'PHP 8.4 or newer (this site runs ' . PHP_VERSION . ')';
+                    $problems[] = Text::sprintf('PLG_SYSTEM_CONSENTBANNER_INSTALL_PHP', '8.4', PHP_VERSION);
                 }
                 // The latest patch of the site's own Joomla line, on the day of the release. The update feed names the same
                 // lines, but cannot express the patch.
                 $minimum = version_compare(JVERSION, '6.0', '>=') ? '6.2.2' : '5.4.12';
                 if (version_compare(JVERSION, $minimum, '<')) {
-                    $problems[] = 'Joomla ' . $minimum . ' or newer (this site runs ' . JVERSION . ')';
+                    $problems[] = Text::sprintf('PLG_SYSTEM_CONSENTBANNER_INSTALL_JOOMLA', $minimum, JVERSION);
                 }
                 if ($problems === []) {
                     return true;
                 }
 
+                // Joomla has loaded the package's own language files (language/, .sys.ini) by now, English first.
                 Factory::getApplication()->enqueueMessage(
-                    htmlspecialchars('Yoolab Consent Banner for YOOtheme Pro needs ' . implode(' and ', $problems) . '. Nothing was installed.', ENT_QUOTES, 'UTF-8'),
+                    htmlspecialchars(Text::sprintf('PLG_SYSTEM_CONSENTBANNER_INSTALL_NEEDS', isset($problems[1]) ? Text::sprintf('PLG_SYSTEM_CONSENTBANNER_INSTALL_BOTH', ...$problems) : $problems[0]), ENT_QUOTES, 'UTF-8'),
                     'error',
                 );
 
@@ -66,7 +68,7 @@ return new class () implements ServiceProviderInterface {
             public function postflight(string $type, InstallerAdapter $adapter): bool
             {
                 if ($type !== 'uninstall' && !PluginHelper::isEnabled('system', 'popups')) {
-                    Factory::getApplication()->enqueueMessage('Yoolab Consent Banner needs the plugin Yoolab Builder Popups for YOOtheme Pro. Until it is enabled, visitors see YOOtheme Pro\'s own cookie banner.', 'warning');
+                    Factory::getApplication()->enqueueMessage(htmlspecialchars(Text::_('PLG_SYSTEM_CONSENTBANNER_INSTALL_POPUPS'), ENT_QUOTES, 'UTF-8'), 'warning');
                 }
 
                 return true;

@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Brazilian Portuguese, Spanish and German everywhere in the administration.** The notices on WordPress's plugins screen, the
+  description in the list of plugins and, on Joomla, the description and the installer's messages are now in the administrator's
+  language. The element's settings and the texts for visitors already were.
+
+### Fixed
+
+- The hints that lead to *Settings > Consent Manager* name the panel as YOOtheme Pro shows it in Portuguese, Spanish and German.
+
 ## [0.1.1] - 2027-01-01
 
 Tested with YOOtheme Pro 5.0.60 and Yoolab Builder Popups 0.10.3, 0.11.0 and 0.11.1 on WordPress 7.2, Joomla 6.2.2 and Joomla 5.4.12.

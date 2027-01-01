@@ -45,6 +45,24 @@ namespace Joomla\CMS\Installer {
     final class InstallerAdapter {}
 }
 
+namespace Joomla\CMS\Language {
+    /** Reads the package's own texts, as Joomla has by the time it runs the installer script. */
+    final class Text
+    {
+        public static string $language = 'en-GB';
+
+        public static function _(string $key): string
+        {
+            return (string) parse_ini_file(dirname(__DIR__, 2) . '/build/joomla/language/' . self::$language . '/plg_system_consentbanner.sys.ini', false, INI_SCANNER_RAW)[$key];
+        }
+
+        public static function sprintf(string $key, string ...$values): string
+        {
+            return vsprintf(self::_($key), $values);
+        }
+    }
+}
+
 namespace Joomla\CMS\Plugin {
     final class PluginHelper
     {
