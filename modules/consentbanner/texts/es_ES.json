@@ -9,5 +9,5 @@
     "Cookie banner: corner": "Aviso de cookies: esquina",
     "Cookie banner: window": "Aviso de cookies: ventana",
     "This element works only inside a Popup element (Yoolab Builder Popups). The popup becomes the cookie banner.": "Este elemento solo funciona dentro de un elemento Popup (Yoolab Builder Popups). El popup se convierte en el aviso de cookies.",
-    "The Consent Manager is off, so visitors see no cookie banner. Turn it on in Settings > Consent Manager.": "El Consent Manager está desactivado, así que los visitantes no ven ningún aviso de cookies. Actívelo en Settings > Consent Manager."
+    "The Consent Manager is off, so visitors see no cookie banner. Turn it on in Settings > Consent Manager.": "El Consent Manager está desactivado, así que los visitantes no ven ningún aviso de cookies. Actívelo en Ajustes > Consent Manager."
 }

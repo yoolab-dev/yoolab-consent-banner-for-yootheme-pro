@@ -26,6 +26,8 @@ it('picks the language file', function (string $locale, ?string $expected) {
     ['pt-BR', 'pt_BR.json'],
     ['pt_PT', 'pt_BR.json'],
     ['de_DE_formal', 'de_DE.json'],
+    ['de-AT', 'de_DE.json'],
+    ['es_MX', 'es_ES.json'],
     ['fr', 'fr_FR.json'],
     ['en_US', null],
     ['nl_NL', null],
@@ -77,3 +79,15 @@ it('takes the exact language before another region of it', function () {
         array_map(unlink(...), $files);
     }
 });
+
+it('stays English when a language file is damaged', function (string $region, string $content) {
+    // A language of this process alone: the runs of the mutation test use one folder at the same time.
+    $locale = 'q' . chr(97 + intdiv(getmypid(), 26) % 26) . chr(97 + getmypid() % 26) . "_{$region}";
+    $file = dirname(__DIR__, 2) . "/modules/consentbanner/texts/{$locale}.json";
+    file_put_contents($file, $content);
+    try {
+        expect(Texts::get('Reject', $locale))->toBe('Reject');
+    } finally {
+        unlink($file);
+    }
+})->with(['empty' => ['CA', ''], 'cut short' => ['CB', '{"Reject": "x'], 'no map' => ['CC', '7'], 'not a text' => ['CD', '{"Reject": ["x"]}'], 'no translation' => ['CE', '{"Reject": ""}']]);

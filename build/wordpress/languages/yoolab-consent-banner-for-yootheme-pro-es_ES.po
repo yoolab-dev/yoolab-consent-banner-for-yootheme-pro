@@ -1,0 +1,27 @@
+# Yoolab Consent Banner for YOOtheme Pro in Spanish (Spain)
+# This file is distributed under the MIT license, like the plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: Yoolab Consent Banner for YOOtheme Pro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"Language: es_ES\n"
+
+#: yoolab-consent-banner-for-yootheme-pro.php
+msgid "Yoolab Consent Banner for YOOtheme Pro does nothing: YOOtheme Pro is not the active theme."
+msgstr "Yoolab Consent Banner for YOOtheme Pro no hace nada: YOOtheme Pro no es el tema activo."
+
+#: yoolab-consent-banner-for-yootheme-pro.php
+msgid "Yoolab Consent Banner could not start, so visitors see YOOtheme Pro's own cookie banner. The PHP error log has the reason; installing the plugin again usually repairs it."
+msgstr "Yoolab Consent Banner no ha podido iniciarse, por lo que los visitantes ven el aviso de cookies del propio YOOtheme Pro. El motivo está en el registro de errores de PHP; volver a instalar el plugin suele solucionarlo."
+
+#: modules/consentbanner-wordpress/src/Notices.php
+msgid "Yoolab Consent Banner needs the plugin Yoolab Builder Popups for YOOtheme Pro. Until it is active, visitors see YOOtheme Pro's own cookie banner."
+msgstr "Yoolab Consent Banner necesita el plugin Yoolab Builder Popups for YOOtheme Pro. Hasta que se active, los visitantes ven el aviso de cookies del propio YOOtheme Pro."
+
+#. Description of the plugin
+#: yoolab-consent-banner-for-yootheme-pro.php
+msgid "Your cookie banner, designed in YOOtheme Pro's builder as a popup. Needs Yoolab Builder Popups; YOOtheme's Consent Manager stays in charge. Not affiliated with YOOtheme GmbH."
+msgstr "Su aviso de cookies, diseñado como popup en el constructor de YOOtheme Pro. Necesita Yoolab Builder Popups; el Consent Manager de YOOtheme sigue al mando. Sin vinculación con YOOtheme GmbH."

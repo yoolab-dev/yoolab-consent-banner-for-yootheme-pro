@@ -45,6 +45,35 @@ namespace Joomla\CMS\Installer {
     final class InstallerAdapter {}
 }
 
+namespace Joomla\CMS\Language {
+    /** Knows no text until the installer script loads the package's own, as in Joomla's console; answers the key until then. */
+    final class Text
+    {
+        public static string $language = 'en-GB';
+
+        /** @var array<string, string> */
+        private static array $texts = [];
+
+        /** Joomla's Language::load(); the application's getLanguage() answers an instance of this class. */
+        public function load(string $extension, string $base): bool
+        {
+            self::$texts = (array) parse_ini_file("{$base}/language/" . self::$language . "/{$extension}.ini", false, INI_SCANNER_RAW);
+
+            return true;
+        }
+
+        public static function _(string $key): string
+        {
+            return self::$texts[$key] ?? $key;
+        }
+
+        public static function sprintf(string $key, string ...$values): string
+        {
+            return vsprintf(self::_($key), $values);
+        }
+    }
+}
+
 namespace Joomla\CMS\Plugin {
     final class PluginHelper
     {

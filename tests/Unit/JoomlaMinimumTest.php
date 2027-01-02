@@ -13,15 +13,15 @@ const JOOMLA_FEED = '(5\.4|6\.[2-9])\.';
  *
  * @return array{0: bool, 1: list<string>} whether it goes on, and the messages it left
  */
-function joomlaPreflight(string $joomla, string $type): array
+function joomlaPreflight(string $joomla, string $type, string $language = 'en-GB'): array
 {
-    $code = 'define("JVERSION", $argv[1]); require "tests/doubles/joomla.php";'
-        . ' $app = new class { public array $messages = []; public function enqueueMessage(string $text, string $type = "message"): void { $this->messages[] = "$type: $text"; } };'
+    $code = 'define("JVERSION", $argv[1]); require "tests/doubles/joomla.php"; Joomla\CMS\Language\Text::$language = $argv[3];'
+        . ' $app = new class { public array $messages = []; public function enqueueMessage(string $text, string $type = "message"): void { $this->messages[] = "$type: $text"; } public function getLanguage(): object { return new Joomla\CMS\Language\Text(); } };'
         . ' $GLOBALS["joomla_test"] = ["application" => $app]; $container = new Joomla\DI\Container();'
         . ' (require "build/joomla/script.php")->register($container);'
         . ' $ok = $container->entries[Joomla\CMS\Installer\InstallerScriptInterface::class]->preflight($argv[2], new Joomla\CMS\Installer\InstallerAdapter());'
         . ' echo json_encode([$ok, $app->messages]);';
-    exec('cd ' . escapeshellarg(dirname(__DIR__, 2)) . ' && ' . escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' ' . escapeshellarg($joomla) . ' ' . escapeshellarg($type), $out, $status);
+    exec('cd ' . escapeshellarg(dirname(__DIR__, 2)) . ' && ' . escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' ' . escapeshellarg($joomla) . ' ' . escapeshellarg($type) . ' ' . escapeshellarg($language), $out, $status);
     $answer = json_decode(implode('', $out), true);
 
     return $status === 0 && is_array($answer) ? [$answer[0] === true, array_values((array) $answer[1])] : throw new RuntimeException('the installer did not answer: ' . implode('', $out));
@@ -46,6 +46,14 @@ it('refuses a site below the minimum of its own line, and says what it runs and 
     'one patch below, line 6, an update' => ['6.2.1', 'update', '6.2.2'],
     'an older minor of line 6' => ['6.1.4', 'install', '6.2.2'],
     'a line that Joomla dropped' => ['4.4.14', 'update', '5.4.12'],
+]);
+
+it('says it in the administrator\'s language', function (string $language, string $message) {
+    expect(joomlaPreflight('6.2.1', 'install', $language))->toBe([false, ["error: {$message}"]]);
+})->with([
+    ['pt-BR', 'O Yoolab Consent Banner for YOOtheme Pro precisa de Joomla 6.2.2 ou mais recente (este site usa 6.2.1). Nada foi instalado.'],
+    ['es-ES', 'Yoolab Consent Banner for YOOtheme Pro necesita Joomla 6.2.2 o posterior (este sitio usa 6.2.1). No se ha instalado nada.'],
+    ['de-DE', 'Yoolab Consent Banner for YOOtheme Pro benötigt Joomla 6.2.2 oder neuer (diese Website verwendet 6.2.1). Es wurde nichts installiert.'],
 ]);
 
 it('never stands in the way of an uninstall', function () {
